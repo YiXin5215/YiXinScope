@@ -1,0 +1,91 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+exclude = ["src-tauri"]
+
+[workspace.package]
+version = "0.1.0-alpha.1"
+edition = "2024"
+rust-version = "1.85"
+license = "AGPL-3.0-or-later"
+publish = false
+
+# 依赖版本与 feature 统一在此声明，各 crate 一律 `{ workspace = true }`。
+# 注意：默认 feature 刻意避开需要 C 工具链的依赖（zstd/brotli/lz4/sqlite），
+# 保证在没有 MSVC/MinGW 的机器上也能 `cargo build`；需要时再开对应 feature。
+[workspace.dependencies]
+yixin-core = { path = "crates/core" }
+yixin-data = { path = "crates/data" }
+yixin-strategy = { path = "crates/strategy" }
+yixin-engine = { path = "crates/engine" }
+yixin-risk = { path = "crates/risk" }
+yixin-gateway-ctp = { path = "crates/gateway-ctp" }
+yixin-app = { path = "crates/app" }
+yixin-mod-strategy-trading = { path = "crates/mod-strategy-trading" }
+yixin-wire = { path = "crates/wire" }
+yixin-tls = { path = "crates/tls" }
+
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+# TS 类型生成（P2-7）：derive 仅编译期生效；导出由 src-tauri/src/export_bindings.rs 集中执行。
+ts-rs = { version = "12", default-features = false, features = ["serde-compat", "chrono-impl"] }
+toml = "1"
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+rayon = "1"
+crossbeam-channel = "0.5"
+rhai = { version = "1.27", features = ["sync"] }
+clap = { version = "4", features = ["derive"] }
+sha2 = "0.10"
+
+# 在线历史行情拉取：纯 Rust TLS（rustls），避免引入 C 工具链依赖。
+ureq = { version = "2", default-features = false, features = ["tls"] }
+
+# 控制通道 mTLS：ring 后端（不引 cmake/nasm），自签证书由 `yixin-node certs` 生成。
+rustls = { version = "0.23", default-features = false, features = [
+    "ring",
+    "std",
+    "tls12",
+] }
+rustls-pemfile = "2"
+rcgen = { version = "0.13", default-features = false, features = ["ring", "pem"] }
+
+# 列式数据：只开纯 Rust 的 snappy 压缩，避免 zstd/brotli/lz4 的 C 依赖。
+arrow = { version = "60", default-features = false }
+parquet = { version = "60", default-features = false, features = ["arrow", "snap"] }
+
+# 跨进程文件锁：纯 Rust，用于数据层的写互斥（桌面端与 CLI 并发写同一数据集）。
+fs4 = "0.12"
+
+# 基准测试：关掉默认的 plotters/rayon，只要 cargo bench 支持，避免额外依赖。
+criterion = { version = "0.5", default-features = false, features = [
+    "cargo_bench_support",
+] }
+
+# 构建期（仅 gateway-ctp 的 `ctp` feature 真正调用，未启用时不编译 C++）
+cc = "1"
+tempfile = "3"
+
+[workspace.lints.rust]
+unsafe_code = "warn"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2

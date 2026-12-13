@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-rise="red">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#070a0f" />
+    <title>YiXinScope · 多账户 PB 工作台</title>
+    <script>
+      // 首屏前恢复主题与界面缩放，避免深色/亮色与尺寸跳变。
+      try {
+        var t = localStorage.getItem("rt.theme");
+        var r = localStorage.getItem("rt.rise");
+        document.documentElement.dataset.theme = t === "light" ? "light" : "dark";
+        document.documentElement.dataset.rise = r === "green" ? "green" : "red";
+        // 桌面端缩放由 WebView 原生 setZoom 施加，这里只处理浏览器调试环境。
+        if (!window.__TAURI_INTERNALS__) {
+          var z = Number(localStorage.getItem("rt.zoom"));
+          if ([0.8, 0.9, 1, 1.1, 1.25].indexOf(z) >= 0) {
+            document.documentElement.style.setProperty("--ui-zoom", z);
+          }
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

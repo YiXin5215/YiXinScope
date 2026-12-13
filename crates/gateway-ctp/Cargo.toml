@@ -1,0 +1,32 @@
+[package]
+name = "yixin-gateway-ctp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "CTP 行情/交易网关（C++ shim 由 ctp feature 门控）"
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+# 启用后才会用 cc 编译 bridge/ 下的 C++ 并链接官方 SDK。
+# 需要设置 CTP_SDK_INCLUDE / CTP_SDK_LIB_DIR / CTP_TRADE_SDK_INCLUDE / CTP_TRADE_SDK_LIB_DIR。
+ctp = []
+
+[dependencies]
+yixin-core = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+ts-rs = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+crossbeam-channel = { workspace = true }
+# 跨进程文件锁：OrderRef 计数文件在桌面端与 CLI 之间共享，必须互斥读写。
+fs4 = { workspace = true }
+
+[build-dependencies]
+cc = { workspace = true }
+
+[lints]
+workspace = true

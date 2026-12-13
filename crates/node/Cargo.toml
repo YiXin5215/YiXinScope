@@ -1,0 +1,37 @@
+[package]
+name = "yixin-node"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "交易节点进程：在本机登录柜台，把报单/撤单/回报/行情转给主控"
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "yixin-node"
+path = "src/main.rs"
+
+[dependencies]
+yixin-app = { workspace = true }
+yixin-core = { workspace = true }
+yixin-data = { workspace = true }
+yixin-gateway-ctp = { workspace = true }
+yixin-tls = { workspace = true }
+yixin-wire = { workspace = true }
+
+anyhow = { workspace = true }
+chrono = { workspace = true }
+clap = { workspace = true }
+crossbeam-channel = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+[features]
+# 启用 CTP：`cargo build --release -p yixin-node --features ctp`
+# （需要 MSVC/C++ 工具链与 CTP 库；不启用时节点能起但交易功能返回 FeatureDisabled）
+ctp = ["yixin-gateway-ctp/ctp"]
+
+[lints]
+workspace = true

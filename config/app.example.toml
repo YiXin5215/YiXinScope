@@ -1,0 +1,116 @@
+# YiXinScope 配置示例
+# 复制为 config/app.toml 后按需修改；app.toml 已被 .gitignore 忽略，不会入库。
+#
+# 凭据不要写明文，推荐用环境变量：
+#   YIXIN_CTP_PASSWORD / YIXIN_CTP_AUTH_CODE
+#   或账户名派生：YIXIN_CTP_PASSWORD_<NAME>（NAME 大写，非字母数字转下划线）
+# 优先级：password_env > 账户名派生 > 全局环境变量 > 明文（仅建议 SimNow 测试账户）
+
+initial_balance = 1000000.0
+slippage_ticks = 1
+market_protect_ticks = 0
+default_instrument = "SHFE.rb"
+default_period = "1d"
+record_ticks = true
+auto_fetch_on_start = true
+auto_fetch_time = "15:35"
+groups = []
+
+[risk]
+max_order_qty = 100
+max_position_qty = 500
+max_daily_loss = 50000.0
+max_orders_per_day = 2000
+max_cancels_per_day = 500
+max_requests_per_day = 2500
+order_warn_pct = 0.8
+cancel_warn_pct = 0.8
+total_warn_pct = 0.8
+dup_window_secs = 60
+max_orders_per_sec = 5
+max_cancels_per_sec = 10
+max_price_deviation_pct = 0.05
+enforce_sessions = true
+emergency_flatten_on = []
+
+[stop]
+stop_loss_ticks = 0
+take_profit_ticks = 0
+trailing_ticks = 0
+
+[stop.per_product]
+
+[monitor]
+enabled = true
+margin_usage_warn_pct = 0.6
+margin_usage_critical_pct = 0.85
+daily_loss_warn_pct = 0.5
+max_gross_leverage = 8.0
+max_product_margin_pct = 0.5
+max_sector_margin_pct = 0.0
+cooldown_secs = 300
+
+[notify]
+enabled = false
+webhook_url = ""
+min_level = "warning"
+cooldown_secs = 300
+
+# 多账户会话与共享行情（缺省即启用；界面「会话与行情组」只读展示运行态）
+[multi_account]
+enabled = true
+# 界面未显式选择账户时的归属；缺省取第一个启用账户
+# default_account = "simnow"
+# 共享行情的凭据捐赠账户（同前置组内优先用它的行情账号）
+# md_credential_account = "simnow"
+stale_quote_secs = 15
+stale_action = "block_open"   # alert / block_open / halt
+tick_queue = 4096
+
+# 全局风控闸（L2）：跨账户约束，账户级 [risk] 仍先判；各项为 0 表示关闭。
+# 风控页「全局风控」卡片可在运行时调整，改本段后需重启应用生效。
+[multi_account.global_risk]
+max_orders_per_sec = 0        # 全局报单/秒
+max_gross_margin_pct = 0.0    # 全账户保证金占用率上限（%）
+max_daily_loss_yuan = 0.0     # 全账户当日最大亏损（元）
+max_group_lots = 0            # 单个父单累计手数预算
+
+# SimNow 仿真账户示例（公开测试账号，可直接使用明文字段）
+[[accounts]]
+name = "simnow"
+broker_id = "9999"
+user_id = "your_user_id"
+password = ""
+password_env = "YIXIN_CTP_PASSWORD"
+app_id = "simnow_client_test"
+auth_code = ""
+auth_code_env = "YIXIN_CTP_AUTH_CODE"
+product_info = ""
+investor_id = ""
+md_front = "tcp://182.254.243.31:40011"
+td_front = "tcp://182.254.243.31:40001"
+production_mode = false
+record_market_data = true
+enabled = false
+# 归属交易节点 id（见文末 [[nodes]]）。缺省表示由主控本机直连柜台，
+# 即这台机器的公网出口；配置后该账户的报单/撤单/回报都走节点代理。
+# node = "n1"
+
+# 交易节点：一台机器跑一个 yixin-node 进程，一个进程一条独立公网出口。
+# 主控与节点读同一份配置；节点进程用 `yixin-node --node-id n1` 启动。
+# 未配置时全部账户仍在主控本机直连，行为与旧版本一致。
+# [[nodes]]
+# id = "n1"                        # 节点标识，账户按它归属
+# endpoint = "10.0.0.21:17701"     # 主控连接节点用（host:port）
+# listen = "0.0.0.0:17701"         # 节点自身监听地址
+# token = "change-me"              # 控制通道共享口令，空表示不校验（仅限回环）
+# egress_ip = "203.0.113.21"       # 节点公网出口 IP，仅用于展示与审计
+# enabled = true
+# disconnected_action = "block_open"  # 主控失联后：block_open 拒绝开仓并撤活动单（默认）/ halt
+# tls = true                       # 控制通道双向 TLS；跨公网部署必须打开
+# tls_dir = "config/tls"           # 证书目录，缺省即 <数据根>/config/tls
+#
+# 证书生成（只需一次，生成后把整个目录复制到每台机器）：
+#   yixin-node certs --root <数据根> --san 203.0.113.21
+# 生成 ca.pem / server.pem / server-key.pem / client.pem / client-key.pem；
+# 节点用 server.*，主控用 client.*，两边都靠 ca.pem 互认。

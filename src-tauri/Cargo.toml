@@ -1,0 +1,59 @@
+[package]
+name = "yixinscope"
+version = "0.1.0-alpha.1"
+description = "YiXinScope 桌面壳（CTA 策略交易）"
+edition = "2021"
+rust-version = "1.85"
+license = "AGPL-3.0-or-later"
+
+[lib]
+name = "yixinscope"
+path = "src/lib.rs"
+
+# 策略交易应用入口：装配壳，把业务模块登记到策略工厂注册表。
+[[bin]]
+name = "yixinscope-strategy"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+ts-rs = { version = "12", default-features = false, features = ["serde-compat", "chrono-impl"] }
+chrono = { version = "0.4", features = ["serde"] }
+# CTP 网关的行情/事件通道是 crossbeam，会话线程要按断开原因区分处理。
+crossbeam-channel = "0.5"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tracing-appender = "0.2"
+# 单实例互斥：同一份数据目录只能由一个桌面端进程独占。
+fs4 = "0.12"
+
+yixin-core = { path = "../crates/core" }
+yixin-data = { path = "../crates/data" }
+yixin-engine = { path = "../crates/engine" }
+yixin-app = { path = "../crates/app" }
+yixin-mod-strategy-trading = { path = "../crates/mod-strategy-trading" }
+yixin-mod-multi-account = { path = "../crates/mod-multi-account" }
+yixin-risk = { path = "../crates/risk" }
+yixin-gateway-ctp = { path = "../crates/gateway-ctp" }
+
+[features]
+# 由 `tauri dev` / `tauri build` 自动注入；本壳即策略端，默认带上 `strategy`
+# 命令组，否则前端调用 list_strategies 等会报 Command not found。
+default = ["custom-protocol", "strategy"]
+custom-protocol = ["tauri/custom-protocol"]
+# 启用 CTP：`cargo build --features ctp`（需要 MSVC/C++ 工具链与 CTP 库）
+ctp = ["yixin-gateway-ctp/ctp"]
+# 策略端（YiXinScope）：策略源码、参数优化与策略实例管理
+strategy = []
+
+# 本壳不在根工作区内（根 Cargo.toml 已 exclude），release 优化需自行声明。
+# 不开 `panic = "abort"`：交易服务用 `catch_unwind` 隔离策略 panic。
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

@@ -1,0 +1,160 @@
+# 品种基本面（界面「品种」页可编辑）。
+#
+# 只放展示与选品用的静态信息；tick / 乘数 / 保证金 / 手续费 / 交易时段
+# 属于合约规格，存放在 instruments.toml，避免被 CTP 合约表刷新覆盖。
+# 字段均可留空：contract_months、last_trading_day、delivery、description。
+
+[[product]]
+code = "AP"
+category = "农产品"
+quote_unit = "元/吨"
+
+[[product]]
+code = "CF"
+category = "软商品"
+quote_unit = "元/吨"
+
+[[product]]
+code = "FG"
+category = "建材"
+quote_unit = "元/吨"
+
+[[product]]
+code = "IC"
+category = "金融期货"
+quote_unit = "点"
+
+[[product]]
+code = "IF"
+category = "金融期货"
+quote_unit = "点"
+
+[[product]]
+code = "IH"
+category = "金融期货"
+quote_unit = "点"
+
+[[product]]
+code = "IM"
+category = "金融期货"
+quote_unit = "点"
+
+[[product]]
+code = "MA"
+category = "能源化工"
+quote_unit = "元/吨"
+
+[[product]]
+code = "SA"
+category = "建材"
+quote_unit = "元/吨"
+
+[[product]]
+code = "SR"
+category = "软商品"
+quote_unit = "元/吨"
+
+[[product]]
+code = "T"
+category = "金融期货"
+quote_unit = "元"
+
+[[product]]
+code = "TA"
+category = "能源化工"
+quote_unit = "元/吨"
+
+[[product]]
+code = "ag"
+category = "贵金属"
+quote_unit = "元/千克"
+
+[[product]]
+code = "al"
+category = "有色金属"
+quote_unit = "元/吨"
+
+[[product]]
+code = "au"
+category = "贵金属"
+quote_unit = "元/克"
+
+[[product]]
+code = "cu"
+category = "有色金属"
+quote_unit = "元/吨"
+
+[[product]]
+code = "eg"
+category = "能源化工"
+quote_unit = "元/吨"
+
+[[product]]
+code = "hc"
+category = "黑色系"
+quote_unit = "元/吨"
+
+[[product]]
+code = "i"
+category = "黑色系"
+quote_unit = "元/吨"
+
+[[product]]
+code = "j"
+category = "黑色系"
+quote_unit = "元/吨"
+
+[[product]]
+code = "jd"
+category = "农产品"
+quote_unit = "元/500千克"
+
+[[product]]
+code = "l"
+category = "能源化工"
+quote_unit = "元/吨"
+
+[[product]]
+code = "m"
+category = "农产品"
+quote_unit = "元/吨"
+
+[[product]]
+code = "ni"
+category = "有色金属"
+quote_unit = "元/吨"
+
+[[product]]
+code = "p"
+category = "农产品"
+quote_unit = "元/吨"
+
+[[product]]
+code = "pp"
+category = "能源化工"
+quote_unit = "元/吨"
+
+[[product]]
+code = "rb"
+category = "黑色系"
+quote_unit = "元/吨"
+
+[[product]]
+code = "ru"
+category = "能源化工"
+quote_unit = "元/吨"
+
+[[product]]
+code = "sc"
+category = "能源"
+quote_unit = "元/桶"
+
+[[product]]
+code = "v"
+category = "能源化工"
+quote_unit = "元/吨"
+
+[[product]]
+code = "y"
+category = "农产品"
+quote_unit = "元/吨"

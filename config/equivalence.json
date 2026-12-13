@@ -1,0 +1,10 @@
+[
+  {
+    "native": "sma_cross",
+    "script": "sma_cross",
+    "passed_at": "2026-12-12T23:14:27.621978800+08:00",
+    "bars": 137,
+    "price_ticks": 1.0,
+    "matched": 6
+  }
+]

@@ -1,0 +1,91 @@
+name: Bug 报告
+description: 构建失败、回测结果异常、界面报错、数据导入问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。提交前请先搜索是否已有同类 Issue。
+
+  - type: checkboxes
+    id: precheck
+    attributes:
+      label: 自查
+      options:
+        - label: 我已在最新 main 分支或最新 Release 上复现该问题
+          required: true
+        - label: 我已搜索现有 Issue，未找到相同问题
+          required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 影响范围
+      options:
+        - 构建 / 编译
+        - 数据导入与质量检查
+        - 回测与撮合
+        - 参数优化 / walk-forward
+        - 绩效与 HTML 报告
+        - 模拟盘 / CTP 实盘网关
+        - 桌面端界面
+        - 文档
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际现象
+      description: 发生了什么，是否可稳定复现
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 请给出具体命令与参数。**不要**粘贴真实账户、密码或受限行情数据。
+      placeholder: |
+        1. cargo run -p yixin-app --bin yixin -- synth --instrument rb --bars 500
+        2. cargo run -p yixin-app --bin yixin -- backtest --instrument rb --strategy sma --fast 5 --slow 20
+        3. ...
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / commit
+      placeholder: v0.1.0 或 commit hash
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: 运行环境
+      placeholder: Windows 11 23H2 / Rust 1.85 / Node 20
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志或报错信息
+      description: 建议开启 RUST_BACKTRACE=1 后重跑
+      render: shell
+
+  - type: markdown
+    attributes:
+      value: |
+        ⚠️ 涉及账户、订单、凭据或安全漏洞的问题**请勿公开提交**，改为私下联系维护者。

@@ -1,0 +1,70 @@
+# 构建产物
+/target
+**/target
+node_modules
+ui/dist
+ui/.vite
+**/src-tauri/gen
+*.pdb
+*.ilk
+
+# 运行期数据（行情/成交/持仓/文件锁）：体积大且与本机账户相关
+/data/
+*.parquet
+
+# 运行期输出
+/logs
+/output
+/runs
+/flow
+# 桌面端单实例锁（进程存活期间持有，退出即失效）
+/.yixin.lock
+
+# 策略版本快照（按保存次数生成，非源码）
+/versions/
+
+# 截图与 IDE 本地文件
+.screenshots
+.idea
+.vscode
+
+# 本机账户配置（含明文凭据，严禁入库）；示例见 config/app.example.toml
+/config/app.toml
+# 运行期实例状态（由程序按需生成）
+/config/instances.json
+# CTP 合约表（启动时自动拉取重建，约 1.4 万条 / 5MB；缺失时回退内置规格表）
+/config/instruments.toml
+
+# 控制通道证书与私钥：`yixin-node certs` 生成，私钥一旦入库等于交出主控身份
+/config/tls/
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+
+# 第三方 SDK（CTP）：授权不允许随仓库分发，请自行放置，见 3rdparty/README.md
+
+# 工具本地缓存
+.trae
+
+# 本地交付物与分享包（不属于项目源码）
+.trae-html-share-packages/
+yixintrader-oss-plan/
+
+# 开发 / 优化方案类文档：只留本地，不纳入版本库
+# docs 下的 markdown 一律不入库（架构、踩坑等如需共享请另定位置）
+/docs/*.md
+/*roadmap*.md
+/*plan*.md
+/*方案*.md
+
+# 系统与本地杂项
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.local
+.env.*.local
+*.tmp
+*.swp

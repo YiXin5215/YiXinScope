@@ -1,0 +1,32 @@
+[package]
+name = "yixin-mod-multi-account"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "多账户编排模块：会话注册表、生命周期隔离与共享行情枢纽"
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+yixin-app = { workspace = true }
+yixin-core = { workspace = true }
+yixin-data = { workspace = true }
+yixin-engine = { workspace = true }
+yixin-gateway-ctp = { workspace = true }
+yixin-mod-strategy-trading = { workspace = true }
+yixin-tls = { workspace = true }
+yixin-wire = { workspace = true }
+
+chrono = { workspace = true }
+crossbeam-channel = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+ts-rs = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+yixin-risk = { workspace = true }
+
+[lints]
+workspace = true

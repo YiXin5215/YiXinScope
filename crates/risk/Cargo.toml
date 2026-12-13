@@ -1,0 +1,18 @@
+[package]
+name = "yixin-risk"
+description = "事前风控：手数/持仓/频率/价格偏离/交易日时段/日内亏损熔断"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+yixin-core = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+ts-rs = { workspace = true }
+tracing = { workspace = true }
+
+[lints]
+workspace = true
