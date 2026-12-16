@@ -232,17 +232,17 @@ export function OrdersTable({
 }
 
 /** 成交表：逐笔成交与平仓盈亏。 */
-export function FillsTable({
-  fills,
+export function TradesTable({
+  trades,
   toPrice,
   specOf,
 }: {
-  fills: Trade[];
+  trades: Trade[];
   toPrice: (instrument: string, ticks: number | null) => number | null;
   /** 合约规格：用于在代码后展示行情数据模块返回的名称。 */
   specOf?: (instrument: string) => InstrumentSpec | undefined;
 }) {
-  if (fills.length === 0) return <Empty text="暂无成交" />;
+  if (trades.length === 0) return <Empty text="暂无成交" />;
   return (
     <div className="table-wrap">
       <table>
@@ -259,7 +259,7 @@ export function FillsTable({
           </tr>
         </thead>
         <tbody>
-          {[...fills].reverse().map((t) => (
+          {[...trades].reverse().map((t) => (
             <tr key={t.id}>
               <td className="mono">{t.ts}</td>
               <td>

@@ -10,13 +10,13 @@ import type { Position } from "./Position";
 import type { PositionStopView } from "./PositionStopView";
 import type { RiskAlert } from "./RiskAlert";
 import type { RiskStats } from "./RiskStats";
-import type { SlotView } from "./SlotView";
+import type { StrategyInstanceView } from "./StrategyInstanceView";
 import type { Trade } from "./Trade";
 
 /**
  * 实盘快照，供 UI / 监控直接序列化。
  */
-export type LiveSnapshot = { account: Account, positions: Array<Position>, orders: Array<Order>, last_prices: Record<string, number>, halted: boolean, halt_reason: string | null, trading_day: string | null, trades: number, 
+export type LiveSnapshot = { account: Account, positions: Array<Position>, orders: Array<Order>, last_prices: Record<string, number>, halted: boolean, halt_reason: string | null, trading_day: string | null, trade_count: number, 
 /**
  * 当日盈亏（权益 − 日初权益），与实时风控的日内亏损判据同口径。
  */
@@ -28,7 +28,7 @@ day_start_equity: Money,
 /**
  * 最近成交明细（最多 200 条，新的在后）。
  */
-fills: Array<Trade>, 
+trades: Array<Trade>, 
 /**
  * 最近一笔被本地校验/风控拒绝的原因；下单成功后清空。
  */
@@ -57,7 +57,7 @@ position_stops: Array<PositionStopView>,
 /**
  * 策略实例列表：状态与实时绩效。
  */
-slots: Array<SlotView>, 
+strategy_instances: Array<StrategyInstanceView>, 
 /**
  * 本地算法单（TWAP / POV）父单视图。
  */

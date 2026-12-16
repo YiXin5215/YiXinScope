@@ -42,7 +42,7 @@ pub struct MonteCarloStats {
     pub block_len: usize,
     pub seed: u64,
     /// 参与重采样的成交笔数（无成交时为 0）。
-    pub trades: usize,
+    pub trade_count: usize,
     /// 终值（元）的 P5 / P50 / P95。
     pub terminal_p5: f64,
     pub terminal_p50: f64,
@@ -82,7 +82,7 @@ pub fn run_monte_carlo(
         samples,
         block_len,
         seed: config.seed,
-        trades: n,
+        trade_count: n,
         terminal_p5: initial_yuan,
         terminal_p50: initial_yuan,
         terminal_p95: initial_yuan,
@@ -219,7 +219,7 @@ mod tests {
         assert!((a.terminal_p5 - 600.0).abs() < 1e-9);
         assert_eq!(a.max_drawdown_p95, 0.0, "单调上涨无回撤");
         assert_eq!(a.ruin_probability, 0.0);
-        assert_eq!(a.trades, 50);
+        assert_eq!(a.trade_count, 50);
     }
 
     #[test]
@@ -249,7 +249,7 @@ mod tests {
     #[test]
     fn empty_trades_return_initial() {
         let stats = run_monte_carlo(&[], Money::from_yuan(1234.0), MonteCarloConfig::default());
-        assert_eq!(stats.trades, 0);
+        assert_eq!(stats.trade_count, 0);
         assert_eq!(stats.terminal_p50, 1234.0);
         assert_eq!(stats.ruin_probability, 0.0);
     }

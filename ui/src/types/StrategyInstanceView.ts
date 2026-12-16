@@ -4,7 +4,7 @@ import type { Money } from "./Money";
 /**
  * 实例视图：快照/接口返回的实例状态与实时绩效。
  */
-export type SlotView = { id: number, name: string, desc: string, enabled: boolean, trade_count: number, 
+export type StrategyInstanceView = { id: number, name: string, desc: string, enabled: boolean, trade_count: number, 
 /**
  * 累计已实现盈亏。
  */

@@ -5,7 +5,7 @@ import type { AccountSessionState } from "./AccountSessionState";
 /**
  * 账户会话摘要：会话列表页与多账户总览使用。
  */
-export type SessionSummary = { account: AccountId | null, account_name: string | null, mode: "paper" | "ctp", state: AccountSessionState, running: boolean, 
+export type SessionSummary = { account_id: AccountId | null, account_name: string | null, mode: "paper" | "ctp", state: AccountSessionState, running: boolean, 
 /**
  * 会话启动时刻（RFC3339，本地时区）。
  */

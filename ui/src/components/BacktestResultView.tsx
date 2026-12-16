@@ -91,7 +91,7 @@ export function BacktestResultView({
             <Stat label="回撤 P95" value={pct(result.monte_carlo.max_drawdown_p95)} tone="down" />
             <Stat label="破产概率" value={pct(result.monte_carlo.ruin_probability * 100)} tone="down" />
             <Stat label="破产阈值" value={`${yuan(result.monte_carlo.ruin_threshold)} 元`} />
-            <Stat label="参与成交" value={`${result.monte_carlo.trades} 笔`} />
+            <Stat label="参与成交" value={`${result.monte_carlo.trade_count} 笔`} />
           </div>
         </Card>
       )}
@@ -145,13 +145,13 @@ export function BacktestResultView({
               </thead>
               <tbody>
                 {m.attribution.map((a) => (
-                  <tr key={a.symbol}>
-                    <td className="mono">{a.symbol}</td>
+                  <tr key={a.instrument}>
+                    <td className="mono">{a.instrument}</td>
                     <td className={a.realized_pnl >= 0 ? "up" : "down"}>{signed(a.realized_pnl)}</td>
                     <td>{yuan(a.fees)}</td>
                     <td className={a.net >= 0 ? "up" : "down"}>{signed(a.net)}</td>
                     <td>{pct(a.contribution_pct)}</td>
-                    <td>{a.trades}</td>
+                    <td>{a.trade_count}</td>
                     <td>{pct(a.win_rate)}</td>
                     <td>{num(a.profit_factor)}</td>
                   </tr>

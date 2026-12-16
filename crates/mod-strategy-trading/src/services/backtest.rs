@@ -459,7 +459,7 @@ impl BacktestService {
             instrument: req.instrument.clone(),
             period: req.period.clone(),
             bars: result.bars_processed,
-            trades: result.trades.len(),
+            trade_count: result.trades.len(),
             final_equity: m.final_equity,
             total_return_pct: m.total_return_pct,
             max_drawdown_pct: m.max_drawdown_pct,

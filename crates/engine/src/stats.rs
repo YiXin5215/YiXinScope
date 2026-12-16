@@ -155,7 +155,7 @@ mod tests {
                 equity: *eq,
                 pnl: 0.0,
                 commission: 0.0,
-                trades: 0,
+                trade_count: 0,
             })
             .collect()
     }

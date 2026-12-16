@@ -3,9 +3,9 @@ import { api } from "../api";
 import { errorText } from "../format";
 import type {
   SessionSummary,
-  SlotView,
   StrategyInfo,
   StrategyInstanceSpec,
+  StrategyInstanceView,
   StrategyRef,
 } from "../types";
 import { Field } from "../ui";
@@ -13,12 +13,12 @@ import { Field } from "../ui";
 /** 参数草稿：数值以字符串形态编辑，应用时统一校验。 */
 type ParamDraft = Record<string, string>;
 
-const draftOf = (slot: SlotView): ParamDraft =>
+const draftOf = (slot: StrategyInstanceView): ParamDraft =>
   Object.fromEntries(Object.entries(slot.params).map(([k, v]) => [k, String(v)]));
 
 /** 单个策略实例：状态徽标 + 参数表（可直接改，应用后重建）+ 实时绩效。 */
 function InstanceCard(props: {
-  slot: SlotView;
+  slot: StrategyInstanceView;
   running: boolean;
   busy: boolean;
   /** 所属账户：多账户下实例命令需带账户定位会话。 */
@@ -211,14 +211,14 @@ function InstanceCard(props: {
  */
 export function InstancesPanel(props: {
   running: boolean;
-  slots: SlotView[];
+  instances: StrategyInstanceView[];
   strategies: StrategyInfo[];
   /** 所属账户：多账户下实例命令需带账户定位会话。 */
   account?: string | null;
   /** 任一实例变更后回调：刷新会话快照。 */
   onChanged: () => void;
 }) {
-  const { running, slots, strategies, account, onChanged } = props;
+  const { running, instances, strategies, account, onChanged } = props;
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -312,7 +312,7 @@ export function InstancesPanel(props: {
       const list = await api.listSessions();
       setSessions(list);
       setTargets((prev) =>
-        prev.filter((name) => list.some((s) => s.account === name)),
+        prev.filter((name) => list.some((s) => s.account_id === name)),
       );
     } catch (e) {
       setErr(errorText(e));
@@ -353,8 +353,8 @@ export function InstancesPanel(props: {
     });
   };
 
-  const groupable = sessions.filter((s): s is SessionSummary & { account: string } =>
-    Boolean(s.account),
+  const groupable = sessions.filter((s): s is SessionSummary & { account_id: string } =>
+    Boolean(s.account_id),
   );
 
   return (
@@ -466,18 +466,18 @@ export function InstancesPanel(props: {
                 <Field label="目标账户">
                   <div className="row gap" style={{ flexWrap: "wrap" }}>
                     {groupable.map((s) => {
-                      const label = s.account_name ?? s.account;
+                      const label = s.account_name ?? s.account_id;
                       return (
-                        <label className="tag" key={s.account} title={s.running ? "运行中" : "未运行"}>
+                        <label className="tag" key={s.account_id} title={s.running ? "运行中" : "未运行"}>
                           <input
                             type="checkbox"
                             aria-label={`应用到 ${label}`}
-                            checked={targets.includes(s.account)}
+                            checked={targets.includes(s.account_id)}
                             onChange={() =>
                               setTargets((prev) =>
-                                prev.includes(s.account)
-                                  ? prev.filter((n) => n !== s.account)
-                                  : [...prev, s.account],
+                                prev.includes(s.account_id)
+                                  ? prev.filter((n) => n !== s.account_id)
+                                  : [...prev, s.account_id],
                               )
                             }
                           />
@@ -515,11 +515,11 @@ export function InstancesPanel(props: {
         </div>
       )}
 
-      {slots.length === 0 ? (
+      {instances.length === 0 ? (
         <p className="muted small">暂无实例：启动会话后点「添加实例」手动添加（实例号从 1 起）。</p>
       ) : (
         <div className="instance-list">
-          {slots.map((s) => (
+          {instances.map((s) => (
             <InstanceCard
               key={s.id}
               slot={s}

@@ -67,7 +67,7 @@ pub struct DailyEquity {
     pub equity: f64,
     pub pnl: f64,
     pub commission: f64,
-    pub trades: usize,
+    pub trade_count: usize,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]

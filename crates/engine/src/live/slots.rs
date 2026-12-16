@@ -87,11 +87,11 @@ impl LiveEngine {
     }
 
     /// 实例状态与实时绩效视图（按实例号升序）。
-    pub fn slot_views(&self) -> Vec<SlotView> {
-        let mut views: Vec<SlotView> = self
+    pub fn strategy_instance_views(&self) -> Vec<StrategyInstanceView> {
+        let mut views: Vec<StrategyInstanceView> = self
             .slots
             .iter()
-            .map(|s| SlotView {
+            .map(|s| StrategyInstanceView {
                 id: s.id,
                 name: s.name.clone(),
                 desc: s.desc.clone(),

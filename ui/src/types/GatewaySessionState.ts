@@ -3,4 +3,4 @@
 /**
  * 会话阶段。`Ready` 才允许新开仓。
  */
-export type SessionState = "idle" | "connecting" | "authenticating" | "logging_in" | "settling" | "ready" | "disconnected" | "stopped";
+export type GatewaySessionState = "idle" | "connecting" | "authenticating" | "logging_in" | "settling" | "ready" | "disconnected" | "stopped";

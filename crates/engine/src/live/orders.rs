@@ -443,10 +443,10 @@ impl LiveEngine {
                 product,
                 realized: Money::ZERO,
                 commission: Money::ZERO,
-                trades: 0,
+                trade_count: 0,
             });
         entry.realized = entry.realized + trade.realized_pnl;
         entry.commission = entry.commission + trade.commission;
-        entry.trades += 1;
+        entry.trade_count += 1;
     }
 }

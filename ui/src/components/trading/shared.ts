@@ -1,4 +1,4 @@
-import type { SessionState } from "../../types";
+import type { GatewaySessionState } from "../../types";
 
 export const STATUS_TEXT: Record<string, string> = {
   pending: "待提交",
@@ -30,7 +30,7 @@ export interface TapeTick {
 export const toneOf = (v: number | null) => (v === null || v === 0 ? "" : v > 0 ? "up" : "down");
 
 /** 柜台会话状态的中文标签。 */
-export const SESSION_TEXT: Record<SessionState, string> = {
+export const SESSION_TEXT: Record<GatewaySessionState, string> = {
   idle: "未启动",
   connecting: "连接中",
   authenticating: "认证中",
@@ -41,7 +41,7 @@ export const SESSION_TEXT: Record<SessionState, string> = {
   stopped: "已停止",
 };
 
-export const sessionTone = (state: SessionState) =>
+export const sessionTone = (state: GatewaySessionState) =>
   state === "ready"
     ? "ok"
     : state === "disconnected" || state === "stopped" || state === "idle"

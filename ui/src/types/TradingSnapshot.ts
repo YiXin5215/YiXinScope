@@ -15,4 +15,4 @@ mode: "paper" | "ctp", account_name: string | null,
 /**
  * 账户标识（配置 `[[accounts]].name`）；模拟盘或旧调用缺省为空。
  */
-account: AccountId | null, state: AccountSessionState, live: LiveSnapshot | null, gateway: TdSnapshot | null, };
+account_id: AccountId | null, state: AccountSessionState, live: LiveSnapshot | null, gateway: TdSnapshot | null, };

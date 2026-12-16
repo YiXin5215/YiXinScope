@@ -7,7 +7,7 @@ export type MonteCarloStats = { samples: number, block_len: number, seed: number
 /**
  * 参与重采样的成交笔数（无成交时为 0）。
  */
-trades: number, 
+trade_count: number, 
 /**
  * 终值（元）的 P5 / P50 / P95。
  */

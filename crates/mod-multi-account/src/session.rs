@@ -37,7 +37,7 @@ pub enum StalePolicy {
 /// CTP 会话的行情驱动参数。
 pub struct CtpSessionOptions {
     /// 会话主合约：断流判定的交易时段依据。
-    pub symbol: InstrumentId,
+    pub instrument: InstrumentId,
     /// 驱动周期；`None` 为逐笔驱动。
     pub drive_period: Option<Timeframe>,
     /// 需要合成的周期（1m 恒在，驱动周期不是 1m 时追加）。
@@ -60,7 +60,7 @@ pub struct CtpSessionOptions {
 impl CtpSessionOptions {
     fn session_in(&self, now: chrono::NaiveTime) -> bool {
         self.specs
-            .get(&self.symbol)
+            .get(&self.instrument)
             .map(|s| s.is_in_session(now))
             .unwrap_or(false)
     }
@@ -256,7 +256,7 @@ impl AccountSession {
                 self.account.as_ref(),
                 &format!(
                     "{} 为 tick 会话且已关闭行情落盘：本区间不会有 bar 数据，事后无法按 bar 回放",
-                    opts.symbol
+                    opts.instrument
                 ),
             );
         }
@@ -319,7 +319,7 @@ impl AccountSession {
                         if !self.stop.load(Ordering::SeqCst) {
                             self.sink.error(
                                 self.account.as_ref(),
-                                &format!("{} 行情通道已断开，交易线程退出", opts.symbol),
+                                &format!("{} 行情通道已断开，交易线程退出", opts.instrument),
                             );
                         }
                         break;
@@ -431,7 +431,7 @@ impl AccountSession {
                 running: true,
                 mode: service.mode().as_str().into(),
                 account_name: service.account_name().map(str::to_string),
-                account: self.account.clone(),
+                account_id: self.account.clone(),
                 state: self.state(),
                 live: Some(service.snapshot()),
                 gateway: service.gateway_snapshot(),
@@ -440,7 +440,7 @@ impl AccountSession {
                 running: false,
                 mode: self.mode.as_str().into(),
                 account_name: self.account_name.clone(),
-                account: self.account.clone(),
+                account_id: self.account.clone(),
                 state: self.state(),
                 live: None,
                 gateway: None,
@@ -455,7 +455,7 @@ impl AccountSession {
                 running: true,
                 mode: service.mode().as_str().into(),
                 account_name: service.account_name().map(str::to_string),
-                account: self.account.clone(),
+                account_id: self.account.clone(),
                 state: self.state(),
                 gateway: service.gateway_snapshot(),
             },
@@ -463,7 +463,7 @@ impl AccountSession {
                 running: false,
                 mode: self.mode.as_str().into(),
                 account_name: self.account_name.clone(),
-                account: self.account.clone(),
+                account_id: self.account.clone(),
                 state: self.state(),
                 gateway: None,
             },
@@ -472,7 +472,7 @@ impl AccountSession {
 
     pub fn summary(&self) -> SessionSummary {
         SessionSummary {
-            account: self.account.clone(),
+            account_id: self.account.clone(),
             account_name: self.account_name.clone(),
             mode: self.mode.as_str().into(),
             state: self.state(),
@@ -676,7 +676,10 @@ mod tests {
         let snap = alpha.snapshot();
         assert!(!snap.running);
         assert_eq!(snap.mode, "paper");
-        assert_eq!(snap.account.as_ref().map(AccountId::as_str), Some("alpha"));
+        assert_eq!(
+            snap.account_id.as_ref().map(AccountId::as_str),
+            Some("alpha")
+        );
         assert_eq!(snap.state, AccountSessionState::Stopped);
 
         let report = hub.stop_all(Duration::from_secs(3));

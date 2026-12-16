@@ -115,7 +115,7 @@ pub struct ProductContribution {
     /// 手续费。
     pub commission: Money,
     /// 成交笔数。
-    pub trades: usize,
+    pub trade_count: usize,
 }
 
 impl ProductContribution {
@@ -164,13 +164,13 @@ pub struct LiveSnapshot {
     pub halted: bool,
     pub halt_reason: Option<String>,
     pub trading_day: Option<NaiveDate>,
-    pub trades: usize,
+    pub trade_count: usize,
     /// 当日盈亏（权益 − 日初权益），与实时风控的日内亏损判据同口径。
     pub day_pnl: Money,
     /// 日内基准权益：交易日首笔结算时的账户权益，日内亏损进度的分母。
     pub day_start_equity: Money,
     /// 最近成交明细（最多 200 条，新的在后）。
-    pub fills: Vec<Trade>,
+    pub trades: Vec<Trade>,
     /// 最近一笔被本地校验/风控拒绝的原因；下单成功后清空。
     pub last_reject: Option<String>,
     /// 独立风控告警历史（最多 200 条，新的在后）。
@@ -185,7 +185,7 @@ pub struct LiveSnapshot {
     /// 每个持仓的生效止损止盈（含是否独立覆盖）。
     pub position_stops: Vec<PositionStopView>,
     /// 策略实例列表：状态与实时绩效。
-    pub slots: Vec<SlotView>,
+    pub strategy_instances: Vec<StrategyInstanceView>,
     /// 本地算法单（TWAP / POV）父单视图。
     pub algos: Vec<AlgoView>,
     /// 按标的期货聚合的组合希腊字母。
@@ -310,7 +310,7 @@ impl StrategySlot {
 
 /// 实例视图：快照/接口返回的实例状态与实时绩效。
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
-pub struct SlotView {
+pub struct StrategyInstanceView {
     pub id: u64,
     pub name: String,
     pub desc: String,
@@ -671,7 +671,7 @@ mod tests {
         assert!(snap.costs.commission.yuan() > 0.0, "买入应产生手续费");
         assert_eq!(snap.costs.by_product.len(), 1);
         assert_eq!(snap.costs.by_product[0].product, "rb");
-        assert_eq!(snap.costs.by_product[0].trades, 1);
+        assert_eq!(snap.costs.by_product[0].trade_count, 1);
         // 只开仓未平仓，已实现盈亏为 0。
         assert_eq!(snap.costs.by_product[0].realized.yuan(), 0.0);
         assert!(snap.costs.net.yuan() < 0.0, "开仓手续费使净贡献为负");
@@ -1079,12 +1079,12 @@ mod tests {
             .on_event(Event::Bar(bar(1, 3000, 3005, 2995, 3000)))
             .unwrap();
         assert_eq!(sim.pending_count(), 1, "信号出现在收盘，挂到下一根");
-        assert_eq!(engine.snapshot().trades, 0);
+        assert_eq!(engine.snapshot().trade_count, 0);
 
         engine
             .on_event(Event::Bar(bar(2, 3010, 3020, 3005, 3015)))
             .unwrap();
-        assert_eq!(engine.snapshot().trades, 1, "买入在第二根开盘成交");
+        assert_eq!(engine.snapshot().trade_count, 1, "买入在第二根开盘成交");
         let id: InstrumentId = "SHFE.rb".parse().unwrap();
         assert_eq!(
             engine.book().position(&id, Side::Long).map(|p| p.qty()),
@@ -1098,7 +1098,7 @@ mod tests {
             .unwrap();
         engine.on_event(Event::Stop).unwrap();
         assert!(engine.is_stopped());
-        assert_eq!(engine.snapshot().trades, 2);
+        assert_eq!(engine.snapshot().trade_count, 2);
         assert_eq!(engine.book().position(&id, Side::Long), None);
         assert_eq!(
             engine.book().account().realized_pnl,
@@ -1150,7 +1150,7 @@ mod tests {
             .on_event(Event::Bar(bar(4, 2980, 2990, 2970, 2980)))
             .unwrap();
         assert_eq!(engine.book().position(&id, Side::Long), None);
-        assert_eq!(engine.snapshot().trades, 2);
+        assert_eq!(engine.snapshot().trade_count, 2);
     }
 
     #[test]
@@ -1246,7 +1246,7 @@ mod tests {
             .on_event(Event::Bar(bar(4, 3020, 3025, 3015, 3020)))
             .unwrap();
         assert_eq!(engine.book().position(&id, Side::Long), None);
-        assert_eq!(engine.snapshot().trades, 2);
+        assert_eq!(engine.snapshot().trade_count, 2);
     }
 
     #[test]
@@ -1382,7 +1382,7 @@ mod tests {
         };
         engine.on_event(Event::OrderUpdate(update.clone())).unwrap();
         engine.on_event(Event::OrderUpdate(update)).unwrap();
-        assert_eq!(engine.snapshot().trades, 1, "重复回报不能重复入账");
+        assert_eq!(engine.snapshot().trade_count, 1, "重复回报不能重复入账");
     }
 
     #[test]
@@ -1490,7 +1490,7 @@ mod tests {
             sim,
         );
         let json = serde_json::to_string(&engine.snapshot()).unwrap();
-        assert!(json.contains("\"trades\":0"));
+        assert!(json.contains("\"trade_count\":0"));
     }
 
     #[test]
@@ -1631,7 +1631,7 @@ mod tests {
         }
     }
 
-    fn view<'a>(views: &'a [SlotView], id: u64) -> &'a SlotView {
+    fn view<'a>(views: &'a [StrategyInstanceView], id: u64) -> &'a StrategyInstanceView {
         views
             .iter()
             .find(|v| v.id == id)
@@ -1680,7 +1680,7 @@ mod tests {
         engine
             .on_event(Event::Bar(bar(2, 3001, 3006, 2996, 3001)))
             .unwrap();
-        let views = engine.snapshot().slots;
+        let views = engine.snapshot().strategy_instances;
         assert_eq!(views.len(), 3);
         assert_eq!(view(&views, 1).trade_count, 0, "空转主策略无成交");
         assert_eq!(view(&views, 2).trade_count, 1, "实例A 成交入账");
@@ -1759,7 +1759,7 @@ mod tests {
         engine
             .on_event(Event::Bar(bar(1, 3000, 3005, 2995, 3000)))
             .unwrap();
-        let views = engine.snapshot().slots;
+        let views = engine.snapshot().strategy_instances;
         assert!(!view(&views, 2).enabled, "故障实例被自动停用");
         assert!(view(&views, 3).enabled, "健康实例不受影响");
         assert_eq!(sim.pending_count(), 1, "健康实例正常下单");
@@ -1799,7 +1799,7 @@ mod tests {
                 "scalper",
             )
             .unwrap();
-        let views = engine.snapshot().slots;
+        let views = engine.snapshot().strategy_instances;
         assert_eq!(view(&views, id).desc, "scalper");
         assert!(view(&views, id).enabled);
 
@@ -1811,7 +1811,7 @@ mod tests {
         // 移除后事件不再驱动该实例。
         engine.remove_slot(id).unwrap();
         assert!(engine.remove_slot(id).is_err(), "重复移除应报不存在");
-        let views = engine.snapshot().slots;
+        let views = engine.snapshot().strategy_instances;
         assert!(views.iter().all(|v| v.id != id));
     }
 
@@ -1834,7 +1834,7 @@ mod tests {
                 specs(),
             ))
             .unwrap();
-        let views = engine.snapshot().slots;
+        let views = engine.snapshot().strategy_instances;
         assert_eq!(
             view(&views, id).params.get("n"),
             Some(&20.0),
@@ -1844,7 +1844,7 @@ mod tests {
         engine
             .reload_slot(id, Box::new(Paramed { n: 40.0 }), "paramed")
             .unwrap();
-        let views = engine.snapshot().slots;
+        let views = engine.snapshot().strategy_instances;
         assert_eq!(
             view(&views, id).params.get("n"),
             Some(&40.0),

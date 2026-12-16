@@ -49,11 +49,11 @@ const perAccountLabel = (kind: PolicyKind): string | null =>
 
 /** 账户显示名：主会话未绑定账户时单独标注。 */
 const displayName = (s: SessionSummary): string =>
-  s.account_name ?? s.account ?? "主会话";
+  s.account_name ?? s.account_id ?? "主会话";
 
 /** 可参与群组的账户：必须有账户标识（主会话无法参与一带多）。 */
-const isGroupable = (s: SessionSummary): s is SessionSummary & { account: string } =>
-  Boolean(s.account);
+const isGroupable = (s: SessionSummary): s is SessionSummary & { account_id: string } =>
+  Boolean(s.account_id);
 
 /**
  * 群组下单：把一笔父单按分配策略拆到多账户，并跟踪逐户子单与整组撤单。
@@ -106,7 +106,7 @@ export function GroupOrderPanel({ instruments }: { instruments: InstrumentSpec[]
 
   // 账户列表变化时清理已失效的勾选，避免提交时带上不存在的账户。
   useEffect(() => {
-    const alive = new Set(accounts.map((a) => a.account));
+    const alive = new Set(accounts.map((a) => a.account_id));
     setPicked((prev) => prev.filter((name) => alive.has(name)));
   }, [accounts]);
 
@@ -399,19 +399,19 @@ export function GroupOrderPanel({ instruments }: { instruments: InstrumentSpec[]
                 </thead>
                 <tbody>
                   {accounts.map((a) => (
-                    <tr key={a.account}>
+                    <tr key={a.account_id}>
                       <td>
                         <input
                           type="checkbox"
                           aria-label={`参与 ${displayName(a)}`}
-                          checked={picked.includes(a.account)}
-                          onChange={() => toggle(a.account)}
+                          checked={picked.includes(a.account_id)}
+                          onChange={() => toggle(a.account_id)}
                         />
                       </td>
                       <td>
                         <b>{displayName(a)}</b>
-                        {a.account_name && a.account_name !== a.account && (
-                          <span className="muted small">（{a.account}）</span>
+                        {a.account_name && a.account_name !== a.account_id && (
+                          <span className="muted small">（{a.account_id}）</span>
                         )}
                       </td>
                       <td>{a.mode === "ctp" ? "实盘 CTP" : "模拟盘"}</td>
@@ -425,9 +425,9 @@ export function GroupOrderPanel({ instruments }: { instruments: InstrumentSpec[]
                           <input
                             type="number"
                             step={policyKind === "fixed_weights" ? 1 : 1}
-                            value={perAccount[a.account] ?? ""}
-                            disabled={!picked.includes(a.account)}
-                            onChange={(e) => setPer(a.account, e.target.value)}
+                            value={perAccount[a.account_id] ?? ""}
+                            disabled={!picked.includes(a.account_id)}
+                            onChange={(e) => setPer(a.account_id, e.target.value)}
                             placeholder={policyKind === "fixed_weights" ? "权重" : "0"}
                             aria-label={`${displayName(a)} ${needsPerAccount}`}
                           />

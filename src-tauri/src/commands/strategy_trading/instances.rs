@@ -4,7 +4,7 @@
 
 use tauri::State;
 use yixin_app::{SessionRequest, StrategyInstanceSpec};
-use yixin_engine::SlotView;
+use yixin_engine::StrategyInstanceView;
 use yixin_mod_strategy_trading::{load_instance_specs, save_instance_specs, TradingService};
 
 use crate::state::{err, AppState};
@@ -59,7 +59,7 @@ pub(crate) fn strategy_instance_add(
     state: State<'_, AppState>,
     spec: StrategyInstanceSpec,
     account: Option<String>,
-) -> Result<SlotView, String> {
+) -> Result<StrategyInstanceView, String> {
     // 转换护栏：原生策略未通过 `yixin compare` 等价性对比前不得上线。
     yixin_mod_strategy_trading::ensure_allowed(&state.paths, &spec.strategy).map_err(err)?;
     let instrument = spec.instruments.first().cloned().unwrap_or_default();
@@ -86,7 +86,7 @@ pub(crate) fn strategy_instance_add_source(
     spec: StrategyInstanceSpec,
     source: String,
     account: Option<String>,
-) -> Result<SlotView, String> {
+) -> Result<StrategyInstanceView, String> {
     // 单合约口径：合约由实例清单决定，编译时强制注入脚本参数，不用源码里的默认合约。
     let instrument = spec.instruments.first().cloned().unwrap_or_default();
     let strategy = yixin_mod_strategy_trading::compile_inline(
@@ -143,7 +143,7 @@ pub(crate) fn strategy_instance_reload(
     state: State<'_, AppState>,
     id: u64,
     account: Option<String>,
-) -> Result<SlotView, String> {
+) -> Result<StrategyInstanceView, String> {
     let session = state.session(account.as_deref())?;
     session.service(|service| {
         let spec = service
@@ -170,7 +170,7 @@ pub(crate) fn strategy_instance_set_params(
     id: u64,
     params: std::collections::HashMap<String, yixin_core::ParamValue>,
     account: Option<String>,
-) -> Result<SlotView, String> {
+) -> Result<StrategyInstanceView, String> {
     if let Some((k, _)) = params
         .iter()
         .find(|(_, v)| v.as_f64().is_some_and(|n| !n.is_finite()))

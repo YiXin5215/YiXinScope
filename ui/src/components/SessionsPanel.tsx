@@ -17,7 +17,7 @@ const stateClass = (state: AccountSessionState): string =>
   state === "ready" ? "ok" : state === "degraded" || state === "failed" ? "down" : "";
 
 /** 账户显示名：未绑定账户的主会话单独标注。 */
-const displayName = (s: SessionSummary): string => s.account_name ?? s.account ?? "主会话";
+const displayName = (s: SessionSummary): string => s.account_name ?? s.account_id ?? "主会话";
 
 /**
  * 会话与行情组：已接入的账户会话（含未运行）与共享行情连接。
@@ -53,7 +53,7 @@ export function SessionsPanel() {
     if (!window.confirm(`停止账户「${name}」的交易会话？`)) return;
     setBusy(true);
     try {
-      await api.stopTrading(s.account ?? null);
+      await api.stopTrading(s.account_id ?? null);
       await refresh();
     } catch (e) {
       setError(errorText(e));
@@ -118,11 +118,11 @@ export function SessionsPanel() {
               </thead>
               <tbody>
                 {sessions.map((s) => (
-                  <tr key={s.account ?? "primary"}>
+                  <tr key={s.account_id ?? "primary"}>
                     <td>
                       <b>{displayName(s)}</b>
-                      {s.account_name && s.account && s.account !== s.account_name && (
-                        <span className="muted small">（{s.account}）</span>
+                      {s.account_name && s.account_id && s.account_id !== s.account_name && (
+                        <span className="muted small">（{s.account_id}）</span>
                       )}
                     </td>
                     <td>{s.mode === "ctp" ? "实盘 CTP" : "模拟盘"}</td>

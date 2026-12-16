@@ -11,5 +11,5 @@ export { DepthPanel, TickTape } from "./trading/quotes";
 export { TradeTicket } from "./trading/TradeTicket";
 export { PositionsTable } from "./trading/PositionsTable";
 export type { StopLevelsInput } from "./trading/PositionsTable";
-export { FillsTable, OrdersTable } from "./trading/orders";
+export { TradesTable, OrdersTable } from "./trading/orders";
 export { EquityCostPanel, ReconcilePanel } from "./trading/analytics";

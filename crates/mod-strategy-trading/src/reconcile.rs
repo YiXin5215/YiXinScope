@@ -187,7 +187,7 @@ mod tests {
 
     fn empty_live(equity: Money) -> LiveSnapshot {
         LiveSnapshot {
-            slots: Vec::new(),
+            strategy_instances: Vec::new(),
             account: Account::new(equity),
             positions: Vec::new(),
             orders: Vec::new(),
@@ -195,10 +195,10 @@ mod tests {
             halted: false,
             halt_reason: None,
             trading_day: None,
-            trades: 0,
+            trade_count: 0,
             day_pnl: Money::ZERO,
             day_start_equity: equity,
-            fills: Vec::new(),
+            trades: Vec::new(),
             last_reject: None,
             alerts: Vec::new(),
             risk_stats: Default::default(),
@@ -406,7 +406,7 @@ mod tests {
         remote.account = local.account;
         assert!(!reconcile(&local, &remote).ready);
         remote.health.set_state(
-            yixin_gateway_ctp::SessionState::Ready,
+            yixin_gateway_ctp::GatewaySessionState::Ready,
             chrono::Local::now().naive_local(),
         );
         assert!(reconcile(&local, &remote).ready);

@@ -18,7 +18,7 @@ use yixin_core::{
 use yixin_data::InstrumentSpecs;
 use yixin_engine::{
     AlgoRequest, BatchCancelReport, CancelScope, LiveConfig, LiveEngine, LiveSnapshot, SimRouter,
-    SlotView, StopLevels, StrategySlot,
+    StopLevels, StrategyInstanceView, StrategySlot,
 };
 use yixin_gateway_ctp::{CtpTdConfig, TdGateway, TdGatewayApi, TdInstrument, TdSnapshot};
 use yixin_strategy::Strategy;
@@ -58,28 +58,28 @@ impl TradingMode {
 /// 统一成交视图：CTP 模式下以柜台流水（真实 `TradeID`，重连去重、含重启前
 /// 成交）为展示来源；本地按 `filled_qty` 增量合成的流水仅在柜台尚无回报时兜底
 /// （模拟盘永远走本地合成）。
-fn unify_fills(live: &mut LiveSnapshot, fills: Vec<Trade>) {
-    if fills.is_empty() {
+fn unify_trades(live: &mut LiveSnapshot, trades: Vec<Trade>) {
+    if trades.is_empty() {
         return;
     }
-    live.trades = fills.len();
-    live.fills = fills;
+    live.trade_count = trades.len();
+    live.trades = trades;
 }
 
 /// 给成交补组合标签：成交里 `combo` 为空的，按 `order_id` 从本地订单反查。
 ///
 /// 柜台回报与撮合引擎的成交流水构造点拿不到组合上下文（`apply_fill` 只收
 /// order_id），在快照收口统一回填——本地组账本据此归集，无需改动各成交源头。
-fn backfill_fill_combo(live: &mut LiveSnapshot) {
-    if live.orders.is_empty() || live.fills.is_empty() {
+fn backfill_trade_combo(live: &mut LiveSnapshot) {
+    if live.orders.is_empty() || live.trades.is_empty() {
         return;
     }
-    for fill in &mut live.fills {
-        if fill.combo.is_some() {
+    for trade in &mut live.trades {
+        if trade.combo.is_some() {
             continue;
         }
-        if let Some(order) = live.orders.iter().find(|o| o.id == fill.order_id) {
-            fill.combo = order.request.combo.clone();
+        if let Some(order) = live.orders.iter().find(|o| o.id == trade.order_id) {
+            trade.combo = order.request.combo.clone();
         }
     }
 }
@@ -365,7 +365,7 @@ impl TradingService {
         spec: StrategyInstanceSpec,
         specs: Arc<InstrumentSpecs>,
         strategy: Box<dyn Strategy>,
-    ) -> AppResult<SlotView> {
+    ) -> AppResult<StrategyInstanceView> {
         for inst in &spec.instruments {
             // 请求侧用 "SHFE.rb2601" 展示写法，订阅清单是 InstrumentId；
             // 先解析归一，比较才不会因书写形式而误判。
@@ -436,7 +436,7 @@ impl TradingService {
         id: u64,
         strategy: Box<dyn Strategy>,
         desc: impl Into<String>,
-    ) -> AppResult<SlotView> {
+    ) -> AppResult<StrategyInstanceView> {
         self.lock().reload_slot(id, strategy, desc)?;
         // 引擎热加载会把实例置为启用，镜像配置跟着同步，避免持久化里残留停用状态。
         let mut specs = self
@@ -455,8 +455,8 @@ impl TradingService {
     }
 
     /// 实例状态与实时绩效视图。
-    pub fn instance_views(&self) -> Vec<SlotView> {
-        self.lock().slot_views()
+    pub fn instance_views(&self) -> Vec<StrategyInstanceView> {
+        self.lock().strategy_instance_views()
     }
 
     /// 实例配置列表（持久化用）。
@@ -736,9 +736,9 @@ impl TradingService {
         let mut live = self.lock().snapshot();
         let remote = self.gateway.as_ref().map(|g| g.snapshot());
         if let Some(td) = &remote {
-            unify_fills(&mut live, td.fills.clone());
+            unify_trades(&mut live, td.fills.clone());
         }
-        backfill_fill_combo(&mut live);
+        backfill_trade_combo(&mut live);
         self.persist_positions(&live);
         self.persist_orders(&live);
         self.record_compliance(&live, remote.as_ref());
@@ -1054,7 +1054,7 @@ mod tests {
     fn live_snapshot() -> LiveSnapshot {
         let equity = Money::from_yuan(100_000.0);
         let mut live = LiveSnapshot {
-            slots: Vec::new(),
+            strategy_instances: Vec::new(),
             account: yixin_core::Account::new(equity),
             positions: Vec::new(),
             orders: Vec::new(),
@@ -1062,10 +1062,10 @@ mod tests {
             halted: false,
             halt_reason: None,
             trading_day: None,
-            trades: 0,
+            trade_count: 0,
             day_pnl: Money::ZERO,
             day_start_equity: equity,
-            fills: Vec::new(),
+            trades: Vec::new(),
             last_reject: None,
             alerts: Vec::new(),
             risk_stats: Default::default(),
@@ -1083,8 +1083,8 @@ mod tests {
             },
         };
         // 本地增量合成流水（假 TradeID）。
-        live.fills = vec![trade("T1", 1)];
-        live.trades = 1;
+        live.trades = vec![trade("T1", 1)];
+        live.trade_count = 1;
         live
     }
 
@@ -1093,7 +1093,7 @@ mod tests {
         let mut live = live_snapshot();
         let mut t = trade("T1", 1);
         t.order_id = 7;
-        live.fills = vec![t];
+        live.trades = vec![t];
         let stamp = chrono::NaiveDate::from_ymd_opt(2026, 1, 1)
             .unwrap()
             .and_hms_opt(9, 0, 0)
@@ -1116,33 +1116,33 @@ mod tests {
             updated_at: stamp,
             message: None,
         }];
-        backfill_fill_combo(&mut live);
-        assert_eq!(live.fills[0].combo.as_deref(), Some("combo-1"));
+        backfill_trade_combo(&mut live);
+        assert_eq!(live.trades[0].combo.as_deref(), Some("combo-1"));
         // 已带标签的成交不被覆盖（成交源头直接携带时以它为准）。
-        live.fills[0].combo = Some("keep".into());
-        backfill_fill_combo(&mut live);
-        assert_eq!(live.fills[0].combo.as_deref(), Some("keep"));
+        live.trades[0].combo = Some("keep".into());
+        backfill_trade_combo(&mut live);
+        assert_eq!(live.trades[0].combo.as_deref(), Some("keep"));
     }
 
     #[test]
     fn gateway_fills_override_local_view() {
         let mut live = live_snapshot();
-        unify_fills(
+        unify_trades(
             &mut live,
             vec![trade("20261117000001", 2), trade("20261117000002", 3)],
         );
-        assert_eq!(live.trades, 2);
-        assert_eq!(live.fills[0].id, "20261117000001");
-        assert_eq!(live.fills.len(), 2);
+        assert_eq!(live.trade_count, 2);
+        assert_eq!(live.trades[0].id, "20261117000001");
+        assert_eq!(live.trades.len(), 2);
     }
 
     #[test]
     fn empty_gateway_fills_keep_local_view() {
         let mut live = live_snapshot();
-        unify_fills(&mut live, Vec::new());
-        assert_eq!(live.trades, 1);
-        assert_eq!(live.fills.len(), 1);
-        assert_eq!(live.fills[0].id, "T1");
+        unify_trades(&mut live, Vec::new());
+        assert_eq!(live.trade_count, 1);
+        assert_eq!(live.trades.len(), 1);
+        assert_eq!(live.trades[0].id, "T1");
     }
 
     /// 空转策略：实例管理测试用，不产生任何信号。

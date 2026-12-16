@@ -62,7 +62,7 @@ pub struct TradingSnapshot {
     pub mode: String,
     pub account_name: Option<String>,
     /// 账户标识（配置 `[[accounts]].name`）；模拟盘或旧调用缺省为空。
-    pub account: Option<AccountId>,
+    pub account_id: Option<AccountId>,
     pub state: AccountSessionState,
     pub live: Option<LiveSnapshot>,
     pub gateway: Option<TdSnapshot>,
@@ -75,7 +75,7 @@ impl TradingSnapshot {
             running: false,
             mode: "paper".into(),
             account_name: None,
-            account: None,
+            account_id: None,
             state: AccountSessionState::Stopped,
             live: None,
             gateway: None,
@@ -93,7 +93,7 @@ pub struct TradingPoll {
     #[ts(type = "\"paper\" | \"ctp\"")]
     pub mode: String,
     pub account_name: Option<String>,
-    pub account: Option<AccountId>,
+    pub account_id: Option<AccountId>,
     pub state: AccountSessionState,
     pub gateway: Option<TdSnapshot>,
 }
@@ -104,7 +104,7 @@ impl TradingPoll {
             running: false,
             mode: "paper".into(),
             account_name: None,
-            account: None,
+            account_id: None,
             state: AccountSessionState::Stopped,
             gateway: None,
         }
@@ -114,7 +114,7 @@ impl TradingPoll {
 /// 账户会话摘要：会话列表页与多账户总览使用。
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
 pub struct SessionSummary {
-    pub account: Option<AccountId>,
+    pub account_id: Option<AccountId>,
     pub account_name: Option<String>,
     #[ts(type = "\"paper\" | \"ctp\"")]
     pub mode: String,

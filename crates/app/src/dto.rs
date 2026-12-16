@@ -495,7 +495,7 @@ pub struct BacktestSummary {
     pub instrument: String,
     pub period: String,
     pub bars: usize,
-    pub trades: usize,
+    pub trade_count: usize,
     pub final_equity: f64,
     pub total_return_pct: f64,
     pub max_drawdown_pct: f64,

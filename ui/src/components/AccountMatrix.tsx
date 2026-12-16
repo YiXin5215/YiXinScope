@@ -53,7 +53,7 @@ export function AccountMatrix({
   }
 
   const sessionOf = (account: string | null) =>
-    sessions.find((s) => (s.account ?? null) === account);
+    sessions.find((s) => (s.account_id ?? null) === account);
 
   /** 可排序表头：再次点击同一列切换升降序。 */
   const sortTh = (key: SortKey) => {

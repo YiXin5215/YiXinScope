@@ -130,14 +130,14 @@ pub fn render_html(result: &BacktestResult, meta: &ReportMeta) -> String {
                 html,
                 "<tr><td>{}</td><td class=\"{}\">{:.2}</td><td>{:.2}</td><td class=\"{}\">{:.2}</td>\
                  <td>{:.2}%</td><td>{}</td><td>{:.1}%</td><td>{}</td></tr>",
-                escape(&a.symbol),
+                escape(&a.instrument),
                 tone(a.realized_pnl),
                 a.realized_pnl,
                 a.fees,
                 tone(a.net),
                 a.net,
                 a.contribution_pct,
-                a.trades,
+                a.trade_count,
                 a.win_rate,
                 fmt_opt(a.profit_factor)
             );
@@ -596,21 +596,21 @@ mod tests {
                 equity: 100.0,
                 pnl: 0.0,
                 commission: 0.0,
-                trades: 0,
+                trade_count: 0,
             },
             DailyEquity {
                 trading_day: NaiveDate::from_ymd_opt(2026, 11, 11).unwrap(),
                 equity: 130.0,
                 pnl: 30.0,
                 commission: 0.0,
-                trades: 1,
+                trade_count: 1,
             },
             DailyEquity {
                 trading_day: NaiveDate::from_ymd_opt(2026, 11, 12).unwrap(),
                 equity: 110.0,
                 pnl: -20.0,
                 commission: 0.0,
-                trades: 1,
+                trade_count: 1,
             },
         ];
         let metrics = Metrics::compute(

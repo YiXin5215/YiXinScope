@@ -21,10 +21,10 @@ import type {
   ReconcileReport,
   SessionRequest,
   SessionSummary,
-  SlotView,
   StopReport,
   StoredPositionSnapshot,
   StrategyInstanceSpec,
+  StrategyInstanceView,
   Trade,
   TradingPoll,
   TradingSnapshot,
@@ -52,10 +52,10 @@ export const tradingApi = {
 
   /** 策略实例管理：多实例共享会话账户，实例出错只停用自身。 */
   addInstance: (spec: StrategyInstanceSpec, account?: string | null) =>
-    invoke<SlotView>("strategy_instance_add", { spec, account: account ?? null }),
+    invoke<StrategyInstanceView>("strategy_instance_add", { spec, account: account ?? null }),
   /** 一键回放：用编辑器内容临时编译实例，不写 strategies/、不持久化配置。 */
   addInstanceSource: (spec: StrategyInstanceSpec, source: string, account?: string | null) =>
-    invoke<SlotView>("strategy_instance_add_source", {
+    invoke<StrategyInstanceView>("strategy_instance_add_source", {
       spec,
       source,
       account: account ?? null,
@@ -65,10 +65,10 @@ export const tradingApi = {
   setInstanceEnabled: (id: number, enabled: boolean, account?: string | null) =>
     invoke<void>("strategy_instance_set_enabled", { id, enabled, account: account ?? null }),
   reloadInstance: (id: number, account?: string | null) =>
-    invoke<SlotView>("strategy_instance_reload", { id, account: account ?? null }),
+    invoke<StrategyInstanceView>("strategy_instance_reload", { id, account: account ?? null }),
   /** 修改参数：按新参数重建实例（统计清零），成功后写回持久化配置。 */
   setInstanceParams: (id: number, params: Record<string, number>, account?: string | null) =>
-    invoke<SlotView>("strategy_instance_set_params", {
+    invoke<StrategyInstanceView>("strategy_instance_set_params", {
       id,
       params,
       account: account ?? null,

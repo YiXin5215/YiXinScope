@@ -5,9 +5,9 @@
  */
 export type InstrumentAttribution = { 
 /**
- * 品种/合约代码（`InstrumentId` 的 symbol 口径）。
+ * 完整合约标识（`交易所.合约`）。
  */
-symbol: string, 
+instrument: string, 
 /**
  * 已实现盈亏（元）。
  */
@@ -19,7 +19,7 @@ fees: number,
 /**
  * 平仓成交笔数。
  */
-trades: number, 
+trade_count: number, 
 /**
  * 胜率（%）。
  */

@@ -481,7 +481,7 @@ pub(crate) fn start_ctp_trading(
     }
 
     let opts = CtpSessionOptions {
-        symbol: id,
+        instrument: id,
         drive_period,
         synth_periods,
         legacy_synthesis,

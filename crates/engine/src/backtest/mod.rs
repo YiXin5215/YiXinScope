@@ -520,7 +520,7 @@ fn build_daily(equity: &[EquityPoint], trades: &[Trade], initial: Money) -> Vec<
             equity: eq,
             pnl: eq - prev,
             commission: commission.get(&day).map(|m| m.yuan()).unwrap_or(0.0),
-            trades: *counts.get(&day).unwrap_or(&0),
+            trade_count: *counts.get(&day).unwrap_or(&0),
         });
         prev = eq;
     }

@@ -16,7 +16,7 @@ use crate::error::{DataError, Result};
 
 #[derive(Debug, Clone)]
 pub struct ContractSeries {
-    pub contract: InstrumentId,
+    pub instrument: InstrumentId,
     pub bars: Vec<Bar>,
 }
 
@@ -66,7 +66,7 @@ pub fn stitch_continuous(
             m.insert(b.trading_day, b.clone());
         }
         if m.is_empty() {
-            return Err(DataError::Empty(format!("合约 {} 无数据", s.contract)));
+            return Err(DataError::Empty(format!("合约 {} 无数据", s.instrument)));
         }
         per_contract.push(m);
     }
@@ -114,8 +114,8 @@ pub fn stitch_continuous(
                     .unwrap_or(0);
                 rolls.push(RollEvent {
                     trading_day: day,
-                    from: series[cur].contract.to_string(),
-                    to: series[winner].contract.to_string(),
+                    from: series[cur].instrument.to_string(),
+                    to: series[winner].instrument.to_string(),
                     gap_ticks: gap,
                 });
                 if mode == AdjustMode::Diff {
@@ -161,7 +161,7 @@ mod tests {
     fn bars(contract: &str, rows: &[(u32, i64, i64)]) -> ContractSeries {
         let id: InstrumentId = contract.parse().unwrap();
         ContractSeries {
-            contract: id.clone(),
+            instrument: id.clone(),
             bars: rows
                 .iter()
                 .map(|&(d, px, oi)| {

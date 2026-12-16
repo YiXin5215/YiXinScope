@@ -95,7 +95,7 @@ mod tests {
             yixin_engine::PositionStopView,
             yixin_engine::LiveSnapshot,
             yixin_engine::PortfolioGreeks,
-            yixin_engine::SlotView,
+            yixin_engine::StrategyInstanceView,
             yixin_engine::CancelScope,
             yixin_engine::BatchCancelReport,
             yixin_engine::StopLevels,
@@ -184,7 +184,7 @@ mod tests {
 
         // gateway-ctp（3）
         export_all! { cfg;
-            yixin_gateway_ctp::SessionState,
+            yixin_gateway_ctp::GatewaySessionState,
             yixin_gateway_ctp::ConnEvent,
             yixin_gateway_ctp::GatewayHealth,
             yixin_gateway_ctp::TdSnapshot,

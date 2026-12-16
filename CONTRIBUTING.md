@@ -128,6 +128,17 @@ refactor(app): 拆分回测服务中的报告生成逻辑
 - 新增公开 API 需在文档注释中说明口径（尤其是交易时段、涨跌停、手续费处理）
 - 错误类型使用 `thiserror`，避免 `unwrap()` 出现在非测试代码中
 
+## 命名规范（YiXin 工作区）
+
+跨仓业务命名以同一词表为准，语言惯用大小写不互相翻译：
+
+- **线上契约**：Tauri 参数/返回值、JSON/JSONL/TOML、Parquet/数据库列、ts-rs 生成的 DTO 字段统一 `snake_case`；TypeScript 手写局部变量、组件 props 与命令参数用 `camelCase`；枚举线上值用小写 `snake_case`。Rust 字段/函数 `snake_case`，类型 `PascalCase`。
+- **实体词**：完整合约标识用 `instrument`（`交易所.合约`），`product` 为品种；账户配置身份 `account_name`、柜台账户标识 `account_id`、资金快照 `account`；订单 `order`、成交 `trade`、持仓 `position`、策略实例 `strategy_instance`、交易会话 `trading_session`/`account_session`、柜台连接 `gateway_session`。`fills`/`slot` 不作为对外业务主词，`symbol` 只表示 `InstrumentId` 内的裸代码或外部供应商字段。
+- **集合与计数**：集合用复数实体名（`orders`、`trades`、`strategy_instances`），计数用单数 + `_count`（`order_count`、`trade_count`），禁止同一字段既表示列表又表示笔数。
+- **动作**：`cancel_replace_order` 表示撤旧挂新；`fill` 仅用于网关/落盘适配层，如 `TdSnapshot.fills`。既有同时承载本地条件单改触发价的混合改价入口保留 `modify_order`/`modify`，新增动作不再使用该名。
+- **单位**：比例 `_ratio`（0..1）、百分数 `_pct`（0..100）、基点 `_bps`、tick 数 `_ticks`、手数 `_lots`、数量 `_qty`，金额优先 `Money`，价格优先 `Price`。
+- **兼容边界**：CTP/TORA/新浪等外部协议字段、旧 SQLite/JSONL/localStorage 已落盘字段、Rhai 脚本回调字段保留适配名，不得扩散到新公共 DTO；本仓 `StrategySlot` 等内核实现名属此类。
+
 ## 行为准则
 
 参与本项目即表示你同意：保持专业与友善，就技术论技术，不进行人身攻击、不发布投资建议或收益承诺、不在讨论区进行推广与荐股。

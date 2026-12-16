@@ -7,7 +7,7 @@ use ts_rs::TS;
 /// 会话阶段。`Ready` 才允许新开仓。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
-pub enum SessionState {
+pub enum GatewaySessionState {
     /// 尚未启动。
     Idle,
     /// 已发起连接，等待前置就绪。
@@ -26,34 +26,34 @@ pub enum SessionState {
     Stopped,
 }
 
-impl SessionState {
+impl GatewaySessionState {
     /// 是否可交易（仅 `Ready`）。
     pub fn is_ready(self) -> bool {
-        matches!(self, SessionState::Ready)
+        matches!(self, GatewaySessionState::Ready)
     }
 
     /// 是否处于「连接中」的中间态。
     pub fn is_connecting(self) -> bool {
         matches!(
             self,
-            SessionState::Connecting
-                | SessionState::Authenticating
-                | SessionState::LoggingIn
-                | SessionState::Settling
+            GatewaySessionState::Connecting
+                | GatewaySessionState::Authenticating
+                | GatewaySessionState::LoggingIn
+                | GatewaySessionState::Settling
         )
     }
 
     /// 面向用户的简短说明。
     pub fn label(self) -> &'static str {
         match self {
-            SessionState::Idle => "未启动",
-            SessionState::Connecting => "连接中",
-            SessionState::Authenticating => "认证中",
-            SessionState::LoggingIn => "登录中",
-            SessionState::Settling => "结算确认中",
-            SessionState::Ready => "已就绪",
-            SessionState::Disconnected => "连接断开",
-            SessionState::Stopped => "已停止",
+            GatewaySessionState::Idle => "未启动",
+            GatewaySessionState::Connecting => "连接中",
+            GatewaySessionState::Authenticating => "认证中",
+            GatewaySessionState::LoggingIn => "登录中",
+            GatewaySessionState::Settling => "结算确认中",
+            GatewaySessionState::Ready => "已就绪",
+            GatewaySessionState::Disconnected => "连接断开",
+            GatewaySessionState::Stopped => "已停止",
         }
     }
 }
@@ -63,7 +63,7 @@ impl SessionState {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct ConnEvent {
     pub ts: NaiveDateTime,
-    pub state: SessionState,
+    pub state: GatewaySessionState,
     /// 补充说明（断开原因、登录错误码等）；无则省略。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
@@ -75,7 +75,7 @@ pub const CONN_EVENT_CAP: usize = 50;
 /// 连接健康度快照。
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 pub struct GatewayHealth {
-    pub state: SessionState,
+    pub state: GatewaySessionState,
     /// 进入当前状态的时间。
     pub since: NaiveDateTime,
     /// 本次进程内重连次数。
@@ -107,7 +107,7 @@ impl Default for GatewayHealth {
 impl GatewayHealth {
     pub fn new() -> Self {
         GatewayHealth {
-            state: SessionState::Idle,
+            state: GatewaySessionState::Idle,
             since: chrono::Local::now().naive_local(),
             reconnects: 0,
             disconnects: 0,
@@ -123,13 +123,13 @@ impl GatewayHealth {
     ///
     /// 只在状态真正变化时刷新 `since` 并追写一条事件：心跳会反复调
     /// `snapshot()`，若同状态也追写，事件表很快就被重复条目刷满。
-    pub fn set_state(&mut self, state: SessionState, now: NaiveDateTime) {
+    pub fn set_state(&mut self, state: GatewaySessionState, now: NaiveDateTime) {
         if self.state == state {
             return;
         }
-        if state == SessionState::Disconnected {
+        if state == GatewaySessionState::Disconnected {
             self.disconnects += 1;
-        } else if state.is_connecting() && self.state == SessionState::Disconnected {
+        } else if state.is_connecting() && self.state == GatewaySessionState::Disconnected {
             // 只有「断开后重新进入连接流程」才算一次重连，首次连接不计。
             self.reconnects += 1;
         }
@@ -186,9 +186,11 @@ impl GatewayHealth {
     /// 断线降级原因；`None` 表示无需暂停开仓。
     pub fn halt_reason(&self) -> Option<String> {
         match self.state {
-            SessionState::Ready => None,
-            SessionState::Disconnected => Some("柜台连接已断开，暂停开仓".into()),
-            SessionState::Idle | SessionState::Stopped => Some("柜台未启动，暂停开仓".into()),
+            GatewaySessionState::Ready => None,
+            GatewaySessionState::Disconnected => Some("柜台连接已断开，暂停开仓".into()),
+            GatewaySessionState::Idle | GatewaySessionState::Stopped => {
+                Some("柜台未启动，暂停开仓".into())
+            }
             other => Some(format!("柜台{}，暂停开仓", other.label())),
         }
     }
@@ -209,18 +211,18 @@ mod tests {
     #[test]
     fn reconnect_counter_only_on_reconnect() {
         let mut h = GatewayHealth::new();
-        h.set_state(SessionState::Connecting, now(1));
+        h.set_state(GatewaySessionState::Connecting, now(1));
         assert_eq!(h.reconnects, 0, "首次连接不计重连");
 
-        h.set_state(SessionState::LoggingIn, now(2));
-        h.set_state(SessionState::Ready, now(3));
+        h.set_state(GatewaySessionState::LoggingIn, now(2));
+        h.set_state(GatewaySessionState::Ready, now(3));
         assert_eq!(h.reconnects, 0);
 
-        h.set_state(SessionState::Disconnected, now(4));
+        h.set_state(GatewaySessionState::Disconnected, now(4));
         assert_eq!(h.disconnects, 1);
         assert!(h.halt_reason().is_some());
 
-        h.set_state(SessionState::Connecting, now(5));
+        h.set_state(GatewaySessionState::Connecting, now(5));
         assert_eq!(h.reconnects, 1);
         assert_eq!(h.disconnects, 1);
     }
@@ -228,18 +230,18 @@ mod tests {
     #[test]
     fn conn_events_track_state_changes_only() {
         let mut h = GatewayHealth::new();
-        h.set_state(SessionState::Connecting, now(1));
+        h.set_state(GatewaySessionState::Connecting, now(1));
         // 同状态重复上报（心跳路径）不追写事件、不刷新 since。
-        h.set_state(SessionState::Connecting, now(2));
-        h.set_state(SessionState::Ready, now(3));
+        h.set_state(GatewaySessionState::Connecting, now(2));
+        h.set_state(GatewaySessionState::Ready, now(3));
         assert_eq!(h.events.len(), 2);
-        assert_eq!(h.events[0].state, SessionState::Connecting);
+        assert_eq!(h.events[0].state, GatewaySessionState::Connecting);
         assert_eq!(h.since, now(3));
 
-        h.set_state(SessionState::Disconnected, now(4));
+        h.set_state(GatewaySessionState::Disconnected, now(4));
         h.annotate_last_event("前置断开（reason=4097）");
         assert_eq!(h.events.len(), 3);
-        assert_eq!(h.events[2].state, SessionState::Disconnected);
+        assert_eq!(h.events[2].state, GatewaySessionState::Disconnected);
         assert_eq!(h.events[2].ts, now(4));
         assert_eq!(
             h.events[2].detail.as_deref(),
@@ -250,7 +252,7 @@ mod tests {
     #[test]
     fn ready_has_no_halt_reason() {
         let mut h = GatewayHealth::new();
-        h.set_state(SessionState::Ready, now(1));
+        h.set_state(GatewaySessionState::Ready, now(1));
         assert!(h.halt_reason().is_none());
         assert!(h.state.is_ready());
     }
@@ -258,7 +260,7 @@ mod tests {
     #[test]
     fn query_stale_only_when_ready_and_silent() {
         let mut h = GatewayHealth::new();
-        h.set_state(SessionState::Ready, now(0));
+        h.set_state(GatewaySessionState::Ready, now(0));
         assert!(!h.query_stale_at(now(29)), "宽限期内不算超时");
         assert!(h.query_stale_at(now(31)), "从未查询成功且超宽限期应判超时");
 
@@ -267,14 +269,14 @@ mod tests {
         assert!(h.query_stale_at(now(61)));
 
         // 非 Ready 状态不判查询超时（断线等由状态机负责）。
-        h.set_state(SessionState::Disconnected, now(61));
+        h.set_state(GatewaySessionState::Disconnected, now(61));
         assert!(!h.query_stale_at(now(120)));
     }
 
     #[test]
     fn error_note_does_not_reset_state_since() {
         let mut h = GatewayHealth::new();
-        h.set_state(SessionState::Ready, now(0));
+        h.set_state(GatewaySessionState::Ready, now(0));
         h.note_error(now(10), "查询失败");
         assert_eq!(h.since, now(0), "错误回报不应重置状态时间");
         assert!(h.query_stale_at(now(31)), "持续报错不能无限推迟超时判定");

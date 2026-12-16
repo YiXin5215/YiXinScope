@@ -16,4 +16,4 @@ commission: Money,
 /**
  * 成交笔数。
  */
-trades: number, };
+trade_count: number, };

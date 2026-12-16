@@ -73,7 +73,10 @@ impl DataService {
             if bars.is_empty() {
                 continue;
             }
-            series.push(yixin_data::ContractSeries { contract, bars });
+            series.push(yixin_data::ContractSeries {
+                instrument: contract,
+                bars,
+            });
         }
         if series.is_empty() {
             return Err(AppError::Config(format!(

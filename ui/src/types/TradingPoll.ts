@@ -9,4 +9,4 @@ import type { TdSnapshot } from "./TdSnapshot";
  * 重量级 `live` 快照（净值曲线/成交流水/风控告警）由 `trading-snapshot`
  * 事件按 tick/bar 频率推送，轮询不再每秒全量序列化一遍。
  */
-export type TradingPoll = { running: boolean, mode: "paper" | "ctp", account_name: string | null, account: AccountId | null, state: AccountSessionState, gateway: TdSnapshot | null, };
+export type TradingPoll = { running: boolean, mode: "paper" | "ctp", account_name: string | null, account_id: AccountId | null, state: AccountSessionState, gateway: TdSnapshot | null, };

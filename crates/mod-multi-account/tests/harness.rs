@@ -298,7 +298,10 @@ fn 未启动与已停止会话的查询保持可用() {
     let alpha = h.session("alpha");
     // 只挂载未启动：停机会返回「无运行中会话」而不是 panic。
     let snap = alpha.snapshot();
-    assert_eq!(snap.account.as_ref().map(AccountId::as_str), Some("alpha"));
+    assert_eq!(
+        snap.account_id.as_ref().map(AccountId::as_str),
+        Some("alpha")
+    );
     assert_eq!(snap.mode, "paper");
 
     // 未在运行的回放不能再次停止（stop 语义：没有可停的返回 false 或明确错误）。
@@ -308,7 +311,7 @@ fn 未启动与已停止会话的查询保持可用() {
         "未启动会话的停止请求应有明确结果"
     );
     assert!(
-        h.hub.list().iter().all(|s| s.account.is_some()),
+        h.hub.list().iter().all(|s| s.account_id.is_some()),
         "会话摘要必须带账户标识"
     );
 }
