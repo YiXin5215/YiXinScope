@@ -10,6 +10,7 @@ use yixin_scope_engine::{BacktestConfig, BacktestEngine, BacktestResult, ReportM
 use yixin_strategy::Strategy;
 
 use super::strategy::sha256_hex;
+use yixin_core::ParamValue;
 use yixin_scope_app::config::AppConfig;
 use yixin_scope_app::dto::{BacktestRequest, BacktestSummary, SessionRequest, StrategyRef};
 use yixin_scope_app::error::{AppError, AppResult};
@@ -17,7 +18,6 @@ use yixin_scope_app::modules::StrategyFactoryRegistry;
 use yixin_scope_app::paths::AppPaths;
 use yixin_scope_app::services::DataService;
 use yixin_scope_app::strategy_params;
-use yixin_core::ParamValue;
 
 use crate::strategy_factory::default_registry;
 
@@ -492,8 +492,8 @@ fn bar_seconds_of(period: &str) -> i64 {
 mod tests {
     use super::*;
     use chrono::NaiveDate;
-    use yixin_scope_app::modules::Module;
     use yixin_core::Price;
+    use yixin_scope_app::modules::Module;
 
     #[test]
     fn participation_and_hedge_guards_reach_the_engine() {

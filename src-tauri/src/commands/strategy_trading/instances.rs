@@ -256,7 +256,8 @@ pub(crate) fn strategy_template_apply(
     if !input.factor.is_finite() || input.factor <= 0.0 {
         return Err("缩放系数必须是大于 0 的有限数字".into());
     }
-    yixin_scope_mod_strategy_trading::ensure_allowed(&state.paths, &input.spec.strategy).map_err(err)?;
+    yixin_scope_mod_strategy_trading::ensure_allowed(&state.paths, &input.spec.strategy)
+        .map_err(err)?;
     if input.spec.instruments.is_empty() {
         return Err("模板至少需要一个合约".into());
     }

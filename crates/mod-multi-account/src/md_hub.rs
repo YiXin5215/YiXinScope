@@ -16,8 +16,8 @@ use std::time::Duration;
 
 use crossbeam_channel::{Receiver, Sender, TrySendError};
 use serde::Serialize;
-use yixin_scope_app::error::{AppError, AppResult};
 use yixin_core::{AccountId, InstrumentId, SpecSource, Tick, TradingCalendar};
+use yixin_scope_app::error::{AppError, AppResult};
 use yixin_scope_gateway_ctp::{CtpMdConfig, MdGateway};
 
 use crate::sink::SinkCell;

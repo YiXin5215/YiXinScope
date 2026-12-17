@@ -7,8 +7,8 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use yixin_scope_app::error::{AppError, AppResult};
 use yixin_core::AccountId;
+use yixin_scope_app::error::{AppError, AppResult};
 
 use crate::dto::SessionSummary;
 use crate::dto::{TradingPoll, TradingSnapshot};

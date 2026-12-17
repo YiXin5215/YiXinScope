@@ -10,10 +10,10 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
+use yixin_core::{SpecSource, TradingCalendar};
 use yixin_scope_app::AppPaths;
 use yixin_scope_app::config::{AccountConfig, AppConfig, NodeConfig};
 use yixin_scope_app::flow_tag;
-use yixin_core::{SpecSource, TradingCalendar};
 use yixin_scope_tls::{Paths as TlsPaths, Stream};
 use yixin_scope_wire::frame::{read_frame, write_frame};
 use yixin_scope_wire::protocol::{

@@ -580,11 +580,7 @@ mod tests {
             ctx.subscribe("SHFE.rb".parse().unwrap());
             Ok(())
         }
-        fn on_bar(
-            &mut self,
-            ctx: &mut StrategyCtx,
-            _bar: &Bar,
-        ) -> yixin_strategy::Result<()> {
+        fn on_bar(&mut self, ctx: &mut StrategyCtx, _bar: &Bar) -> yixin_strategy::Result<()> {
             let id: InstrumentId = "SHFE.rb".parse().unwrap();
             if self.i == 1 {
                 ctx.buy(&id, 1, yixin_core::OrderType::Market, None);
@@ -650,11 +646,7 @@ mod tests {
                 ctx.subscribe("SHFE.rb".parse().unwrap());
                 Ok(())
             }
-            fn on_bar(
-                &mut self,
-                ctx: &mut StrategyCtx,
-                _bar: &Bar,
-            ) -> yixin_strategy::Result<()> {
+            fn on_bar(&mut self, ctx: &mut StrategyCtx, _bar: &Bar) -> yixin_strategy::Result<()> {
                 if self.0 == 1 {
                     let id: InstrumentId = "SHFE.rb".parse().unwrap();
                     ctx.buy(&id, 50, yixin_core::OrderType::Market, None);
@@ -707,11 +699,7 @@ mod tests {
                 ctx.subscribe("SHFE.rb".parse().unwrap());
                 Ok(())
             }
-            fn on_bar(
-                &mut self,
-                ctx: &mut StrategyCtx,
-                _bar: &Bar,
-            ) -> yixin_strategy::Result<()> {
+            fn on_bar(&mut self, ctx: &mut StrategyCtx, _bar: &Bar) -> yixin_strategy::Result<()> {
                 if self.i == 1 {
                     let id: InstrumentId = "SHFE.rb".parse().unwrap();
                     ctx.limit_iceberg(&id, Direction::Buy, Offset::Open, 10, Price(3005), 3);
@@ -760,11 +748,7 @@ mod tests {
                 ctx.subscribe("SHFE.rb".parse().unwrap());
                 Ok(())
             }
-            fn on_bar(
-                &mut self,
-                ctx: &mut StrategyCtx,
-                _bar: &Bar,
-            ) -> yixin_strategy::Result<()> {
+            fn on_bar(&mut self, ctx: &mut StrategyCtx, _bar: &Bar) -> yixin_strategy::Result<()> {
                 if self.i == 1 {
                     let id: InstrumentId = "SHFE.rb".parse().unwrap();
                     let expire = NaiveDate::from_ymd_opt(2026, 11, 13)
@@ -856,11 +840,7 @@ mod tests {
             fn on_init(&mut self, _ctx: &mut StrategyCtx) -> yixin_strategy::Result<()> {
                 Ok(())
             }
-            fn on_bar(
-                &mut self,
-                ctx: &mut StrategyCtx,
-                _bar: &Bar,
-            ) -> yixin_strategy::Result<()> {
+            fn on_bar(&mut self, ctx: &mut StrategyCtx, _bar: &Bar) -> yixin_strategy::Result<()> {
                 let id: InstrumentId = "SHFE.rb".parse().unwrap();
                 if self.n == 0 {
                     ctx.close_long(&id, 1, yixin_core::OrderType::Market, None);
@@ -936,11 +916,7 @@ mod tests {
                 }
                 Ok(())
             }
-            fn on_bar(
-                &mut self,
-                _ctx: &mut StrategyCtx,
-                bar: &Bar,
-            ) -> yixin_strategy::Result<()> {
+            fn on_bar(&mut self, _ctx: &mut StrategyCtx, bar: &Bar) -> yixin_strategy::Result<()> {
                 self.bars.push((
                     bar.high.ticks(),
                     bar.low.ticks(),
@@ -1006,11 +982,7 @@ mod tests {
                 }
                 Ok(())
             }
-            fn on_bar(
-                &mut self,
-                _ctx: &mut StrategyCtx,
-                bar: &Bar,
-            ) -> yixin_strategy::Result<()> {
+            fn on_bar(&mut self, _ctx: &mut StrategyCtx, bar: &Bar) -> yixin_strategy::Result<()> {
                 self.bars.lock().unwrap().push((
                     bar.high.ticks(),
                     bar.low.ticks(),
@@ -1142,18 +1114,9 @@ mod tests {
                 ctx.subscribe("SHFE.au".parse().unwrap());
                 Ok(())
             }
-            fn on_bar(
-                &mut self,
-                ctx: &mut StrategyCtx,
-                bar: &Bar,
-            ) -> yixin_strategy::Result<()> {
+            fn on_bar(&mut self, ctx: &mut StrategyCtx, bar: &Bar) -> yixin_strategy::Result<()> {
                 if self.bought.insert(bar.instrument.clone()) {
-                    ctx.buy(
-                        &bar.instrument,
-                        1,
-                        yixin_core::OrderType::Market,
-                        None,
-                    );
+                    ctx.buy(&bar.instrument, 1, yixin_core::OrderType::Market, None);
                 }
                 Ok(())
             }
@@ -1254,11 +1217,7 @@ mod tests {
                 ctx.subscribe("SHFE.rb".parse().unwrap());
                 Ok(())
             }
-            fn on_bar(
-                &mut self,
-                ctx: &mut StrategyCtx,
-                _bar: &Bar,
-            ) -> yixin_strategy::Result<()> {
+            fn on_bar(&mut self, ctx: &mut StrategyCtx, _bar: &Bar) -> yixin_strategy::Result<()> {
                 let id: InstrumentId = "SHFE.rb".parse().unwrap();
                 if self.i == 0 {
                     // bar1 信号 → bar2 开盘 3000 成交
@@ -1331,11 +1290,7 @@ mod tests {
                 self.n += 1;
                 Ok(())
             }
-            fn on_bar(
-                &mut self,
-                _ctx: &mut StrategyCtx,
-                _bar: &Bar,
-            ) -> yixin_strategy::Result<()> {
+            fn on_bar(&mut self, _ctx: &mut StrategyCtx, _bar: &Bar) -> yixin_strategy::Result<()> {
                 Ok(())
             }
         }
@@ -1380,11 +1335,7 @@ mod tests {
                 ctx.subscribe("SHFE.rb".parse().unwrap());
                 Ok(())
             }
-            fn on_bar(
-                &mut self,
-                ctx: &mut StrategyCtx,
-                _bar: &Bar,
-            ) -> yixin_strategy::Result<()> {
+            fn on_bar(&mut self, ctx: &mut StrategyCtx, _bar: &Bar) -> yixin_strategy::Result<()> {
                 if self.i == 1 {
                     // bar2 挂限价买 @2990（低于市价不会成交），有效期到 bar4 时刻
                     let expire = NaiveDate::from_ymd_opt(2026, 11, 13)

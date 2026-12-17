@@ -12,9 +12,9 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
+use yixin_core::{Event, OrderId, OrderRequest, SpecSource, TradingCalendar};
 use yixin_scope_app::config::{AccountConfig, StaleAction};
 use yixin_scope_app::flow_tag;
-use yixin_core::{Event, OrderId, OrderRequest, SpecSource, TradingCalendar};
 use yixin_scope_gateway_ctp::{CtpTdConfig, TdGateway, TdGatewayApi};
 use yixin_scope_wire::protocol::{Push, Request, Response};
 

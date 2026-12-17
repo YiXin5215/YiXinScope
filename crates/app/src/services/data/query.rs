@@ -70,36 +70,35 @@ impl DataService {
             return Ok(bars);
         }
 
-        let (source_period, source) =
-            if let Some(minutes) = yixin_data::period_minutes(period) {
-                if minutes <= 1 {
-                    return Err(AppError::Invalid(format!("不支持的周期 {period}")));
-                }
-                let source = match limit {
-                    Some(l) => {
-                        let need = l.saturating_mul(minutes as usize).max(2400);
-                        load_tail_or_empty(&store, &id, "1m", need)?
-                    }
-                    None => load_or_empty(&store, &id, "1m", from, to)?,
-                };
-                ("1m", source)
-            } else if period == "1w" || period == "1M" {
-                let source = match limit {
-                    Some(l) => {
-                        let days = if period == "1w" { 7 } else { 31 };
-                        let need = l.saturating_mul(days).saturating_add(60).max(300);
-                        load_tail_or_empty(&store, &id, "1d", need)?
-                    }
-                    None => {
-                        let pad = if period == "1w" { 45 } else { 70 };
-                        let load_from = from.map(|d| d - Duration::days(pad));
-                        load_or_empty(&store, &id, "1d", load_from, to)?
-                    }
-                };
-                ("1d", source)
-            } else {
+        let (source_period, source) = if let Some(minutes) = yixin_data::period_minutes(period) {
+            if minutes <= 1 {
                 return Err(AppError::Invalid(format!("不支持的周期 {period}")));
+            }
+            let source = match limit {
+                Some(l) => {
+                    let need = l.saturating_mul(minutes as usize).max(2400);
+                    load_tail_or_empty(&store, &id, "1m", need)?
+                }
+                None => load_or_empty(&store, &id, "1m", from, to)?,
             };
+            ("1m", source)
+        } else if period == "1w" || period == "1M" {
+            let source = match limit {
+                Some(l) => {
+                    let days = if period == "1w" { 7 } else { 31 };
+                    let need = l.saturating_mul(days).saturating_add(60).max(300);
+                    load_tail_or_empty(&store, &id, "1d", need)?
+                }
+                None => {
+                    let pad = if period == "1w" { 45 } else { 70 };
+                    let load_from = from.map(|d| d - Duration::days(pad));
+                    load_or_empty(&store, &id, "1d", load_from, to)?
+                }
+            };
+            ("1d", source)
+        } else {
+            return Err(AppError::Invalid(format!("不支持的周期 {period}")));
+        };
 
         if source.is_empty() {
             return Err(AppError::Config(format!(

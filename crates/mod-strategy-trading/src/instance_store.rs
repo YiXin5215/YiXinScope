@@ -6,11 +6,11 @@
 use std::path::Path;
 use std::sync::Arc;
 
+use yixin_data::InstrumentSpecs;
 use yixin_scope_app::dto::StrategyInstanceSpec;
 use yixin_scope_app::error::{AppError, AppResult};
 use yixin_scope_app::modules::StrategyFactoryRegistry;
 use yixin_scope_app::paths::AppPaths;
-use yixin_data::InstrumentSpecs;
 
 use crate::trading::TradingService;
 

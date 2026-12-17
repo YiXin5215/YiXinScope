@@ -8,9 +8,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use yixin_core::{
-    AccountId, Bar, Direction, InstrumentId, Offset, OrderRequest, Price, Tick,
-};
+use yixin_core::{AccountId, Bar, Direction, InstrumentId, Offset, OrderRequest, Price, Tick};
 use yixin_data::InstrumentSpecs;
 use yixin_scope_engine::LiveConfig;
 use yixin_scope_mod_multi_account::{

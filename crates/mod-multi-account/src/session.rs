@@ -9,9 +9,9 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use crossbeam_channel::{Receiver, RecvTimeoutError};
-use yixin_scope_app::error::AppResult;
 use yixin_core::{AccountId, Bar, InstrumentId, Tick, Timeframe, TradingCalendar};
 use yixin_data::{BarStore, InstrumentSpecs};
+use yixin_scope_app::error::AppResult;
 use yixin_scope_engine::LiveSnapshot;
 use yixin_scope_mod_strategy_trading::{
     SessionEvents, SessionSlot, TradingMode, TradingService, spawn_replay, stop_and_wait,
@@ -333,9 +333,8 @@ impl AccountSession {
                 }
                 if last_timer.elapsed() >= Duration::from_secs(1) {
                     // 没有 tick 时也要推进交易日/盯市，并同步柜台资金与持仓。
-                    let _ = service.on_event(yixin_core::Event::Timer(
-                        chrono::Local::now().naive_local(),
-                    ));
+                    let _ = service
+                        .on_event(yixin_core::Event::Timer(chrono::Local::now().naive_local()));
                     let _ = service.sync_gateway();
                     last_timer = Instant::now();
                     changed = true;

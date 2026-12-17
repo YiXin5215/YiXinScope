@@ -660,11 +660,7 @@ impl TradingService {
     }
 
     /// 改价：活动限价单撤单重发（返回新单号），本地条件单直接改触发价。
-    pub fn modify(
-        &self,
-        id: OrderId,
-        price: yixin_core::Price,
-    ) -> AppResult<Option<OrderId>> {
+    pub fn modify(&self, id: OrderId, price: yixin_core::Price) -> AppResult<Option<OrderId>> {
         Ok(self.lock().modify(id, price)?)
     }
 
@@ -1196,8 +1192,7 @@ mod tests {
     #[test]
     fn compliance_logs_risk_reject_once() {
         let dir = tempfile::tempdir().unwrap();
-        let specs: Arc<yixin_data::InstrumentSpecs> =
-            Arc::new(yixin_data::InstrumentSpecs::new());
+        let specs: Arc<yixin_data::InstrumentSpecs> = Arc::new(yixin_data::InstrumentSpecs::new());
         let service = TradingService::paper(LiveConfig::default(), specs)
             .unwrap()
             .with_compliance(dir.path().join("compliance"));
@@ -1228,8 +1223,7 @@ mod tests {
     #[test]
     fn compliance_logs_batch_cancel() {
         let dir = tempfile::tempdir().unwrap();
-        let specs: Arc<yixin_data::InstrumentSpecs> =
-            Arc::new(yixin_data::InstrumentSpecs::new());
+        let specs: Arc<yixin_data::InstrumentSpecs> = Arc::new(yixin_data::InstrumentSpecs::new());
         let service = TradingService::paper(LiveConfig::default(), specs)
             .unwrap()
             .with_compliance(dir.path().join("compliance"));
@@ -1251,8 +1245,7 @@ mod tests {
 
     #[test]
     fn instance_management_roundtrip() {
-        let specs: Arc<yixin_data::InstrumentSpecs> =
-            Arc::new(yixin_data::InstrumentSpecs::new());
+        let specs: Arc<yixin_data::InstrumentSpecs> = Arc::new(yixin_data::InstrumentSpecs::new());
         let service = TradingService::paper(LiveConfig::default(), specs.clone())
             .unwrap()
             .with_subscribed(vec![InstrumentId::new("SHFE", "rb2601")]);

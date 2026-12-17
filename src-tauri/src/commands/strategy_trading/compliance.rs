@@ -53,7 +53,8 @@ pub(crate) fn trade_journal(
 ) -> Result<Vec<yixin_core::Trade>, String> {
     let dir = account_dir_of(&state, &account)?;
     let day = parse_day(&day)?;
-    let trades = yixin_scope_mod_strategy_trading::TradeJournal::read_day(&dir, day).map_err(err)?;
+    let trades =
+        yixin_scope_mod_strategy_trading::TradeJournal::read_day(&dir, day).map_err(err)?;
     Ok(tail(trades, limit))
 }
 
@@ -67,7 +68,8 @@ pub(crate) fn order_journal(
 ) -> Result<Vec<yixin_scope_mod_strategy_trading::OrderEvent>, String> {
     let dir = account_dir_of(&state, &account)?.join("journal");
     let day = parse_day(&day)?;
-    let events = yixin_scope_mod_strategy_trading::OrderJournal::read_day(&dir, day).map_err(err)?;
+    let events =
+        yixin_scope_mod_strategy_trading::OrderJournal::read_day(&dir, day).map_err(err)?;
     Ok(tail(events, limit))
 }
 
@@ -147,7 +149,8 @@ fn check_compliance_account(account: &str) -> Result<(), String> {
 pub(crate) fn compliance_index(
     state: State<'_, AppState>,
 ) -> Result<Vec<yixin_scope_mod_strategy_trading::JournalArchive>, String> {
-    yixin_scope_mod_strategy_trading::compliance::compliance_index(&compliance_root(&state)).map_err(err)
+    yixin_scope_mod_strategy_trading::compliance::compliance_index(&compliance_root(&state))
+        .map_err(err)
 }
 
 /// 某账户某交易日的合规记录（时间正序，最多 `limit` 条）。

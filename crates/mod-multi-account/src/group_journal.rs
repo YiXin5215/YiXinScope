@@ -9,8 +9,8 @@ use std::io::Write;
 use std::path::PathBuf;
 
 use serde::Serialize;
-use yixin_scope_app::{GroupChildOrder, GroupOrderState, GroupProgress, RejectedAccount};
 use yixin_core::group::GroupOrderRequest;
+use yixin_scope_app::{GroupChildOrder, GroupOrderState, GroupProgress, RejectedAccount};
 
 /// 群组审计日志写入器：一次构造长期复用，线程安全由文件追加语义保证。
 pub struct GroupJournal {

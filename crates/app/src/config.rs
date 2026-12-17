@@ -438,9 +438,8 @@ pub fn live_config(
     bar_period: yixin_core::Timeframe,
     account: Option<&str>,
 ) -> LiveConfig {
-    let products =
-        yixin_data::ProductInfos::load_or_default(paths.config_file("products.toml"))
-            .unwrap_or_default();
+    let products = yixin_data::ProductInfos::load_or_default(paths.config_file("products.toml"))
+        .unwrap_or_default();
     let sectors = products
         .all()
         .filter(|p| !p.category.trim().is_empty())

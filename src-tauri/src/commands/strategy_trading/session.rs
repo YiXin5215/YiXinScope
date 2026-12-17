@@ -10,15 +10,17 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use tauri::State;
-use yixin_scope_app::SessionRequest;
 use yixin_core::AccountId;
+use yixin_scope_app::SessionRequest;
 use yixin_scope_engine::LiveSnapshot;
 use yixin_scope_gateway_ctp::CtpTdConfig;
 use yixin_scope_mod_multi_account::{
     AccountSession, CtpSessionOptions, MdAttachConfig, MdGroupInfo, StopReport, TradingPoll,
     TradingSnapshot,
 };
-use yixin_scope_mod_strategy_trading::{PositionStore, ReconcileReport, SessionSlot, TradingService};
+use yixin_scope_mod_strategy_trading::{
+    PositionStore, ReconcileReport, SessionSlot, TradingService,
+};
 
 #[cfg(feature = "strategy")]
 use super::instances::{restore_instances, session_instruments};
@@ -353,65 +355,66 @@ pub(crate) fn start_ctp_trading(
         Some(acc.name.as_str()),
     );
     let order_ref_file = state.paths.orders_dir().join("order_ref.json");
-    let (service, events): (TradingService, crossbeam_channel::Receiver<yixin_core::Event>) =
-        match &node {
-            Some(node) => {
-                let endpoint = state.nodes.get(node.id.trim()).ok_or_else(|| {
-                    format!(
-                        "账户「{}」归属节点「{}」，但该节点未启用或未配置 endpoint",
-                        acc.name, node.id
-                    )
-                })?;
-                let (gateway, events) =
-                    yixin_scope_mod_multi_account::RemoteGateway::connect(&endpoint, &acc.name)
-                        .map_err(err)?;
-                tracing::info!(
-                    account = %acc.name,
-                    node = %endpoint.id,
-                    address = %endpoint.address,
-                    "账户走远程节点代理"
-                );
-                let gateway: Arc<dyn yixin_scope_gateway_ctp::TdGatewayApi> = gateway;
-                let service = TradingService::remote(
-                    live,
-                    state.specs(),
-                    gateway,
-                    acc.name.clone(),
-                    order_ref_file,
+    let (service, events): (
+        TradingService,
+        crossbeam_channel::Receiver<yixin_core::Event>,
+    ) = match &node {
+        Some(node) => {
+            let endpoint = state.nodes.get(node.id.trim()).ok_or_else(|| {
+                format!(
+                    "账户「{}」归属节点「{}」，但该节点未启用或未配置 endpoint",
+                    acc.name, node.id
                 )
-                .map_err(err)?;
-                (service, events)
-            }
-            None => {
-                let auth_code = acc.effective_auth_code();
-                tracing::info!(
-                    account = %acc.name,
-                    credential = %acc.credential_hint(),
-                    "CTP 凭据已解析"
-                );
-                let td_config = CtpTdConfig {
-                    front_addrs: acc.td_front_addrs(),
-                    broker_id: acc.broker_id.clone(),
-                    user_id: acc.user_id.clone(),
-                    password: password.clone(),
-                    app_id: acc.app_id.clone(),
-                    auth_code,
-                    product_info: acc.effective_product_info(),
-                    investor_id: acc.investor_id.clone(),
-                    flow_path: state
-                        .paths
-                        .flow_dir()
-                        .join("td")
-                        .join(&tag)
-                        .to_string_lossy()
-                        .into_owned(),
-                    production_mode: acc.production_mode,
-                    order_ref_file,
-                };
-                TradingService::ctp(live, state.specs(), td_config, acc.name.clone())
-                    .map_err(err)?
-            }
-        };
+            })?;
+            let (gateway, events) =
+                yixin_scope_mod_multi_account::RemoteGateway::connect(&endpoint, &acc.name)
+                    .map_err(err)?;
+            tracing::info!(
+                account = %acc.name,
+                node = %endpoint.id,
+                address = %endpoint.address,
+                "账户走远程节点代理"
+            );
+            let gateway: Arc<dyn yixin_scope_gateway_ctp::TdGatewayApi> = gateway;
+            let service = TradingService::remote(
+                live,
+                state.specs(),
+                gateway,
+                acc.name.clone(),
+                order_ref_file,
+            )
+            .map_err(err)?;
+            (service, events)
+        }
+        None => {
+            let auth_code = acc.effective_auth_code();
+            tracing::info!(
+                account = %acc.name,
+                credential = %acc.credential_hint(),
+                "CTP 凭据已解析"
+            );
+            let td_config = CtpTdConfig {
+                front_addrs: acc.td_front_addrs(),
+                broker_id: acc.broker_id.clone(),
+                user_id: acc.user_id.clone(),
+                password: password.clone(),
+                app_id: acc.app_id.clone(),
+                auth_code,
+                product_info: acc.effective_product_info(),
+                investor_id: acc.investor_id.clone(),
+                flow_path: state
+                    .paths
+                    .flow_dir()
+                    .join("td")
+                    .join(&tag)
+                    .to_string_lossy()
+                    .into_owned(),
+                production_mode: acc.production_mode,
+                order_ref_file,
+            };
+            TradingService::ctp(live, state.specs(), td_config, acc.name.clone()).map_err(err)?
+        }
+    };
     let service = service
         .with_registry(state.registry.clone())
         .with_position_store(PositionStore::new(state.paths.positions_dir()));

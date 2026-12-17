@@ -21,11 +21,11 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use clap::{Parser, Subcommand};
+use yixin_core::SpecSource;
+use yixin_data::InstrumentSpecs;
 use yixin_scope_app::AppPaths;
 use yixin_scope_app::config::AppConfig;
 use yixin_scope_app::load_calendar;
-use yixin_core::SpecSource;
-use yixin_data::InstrumentSpecs;
 
 use crate::server::NodeServer;
 

@@ -7,12 +7,12 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use yixin_scope_app::{GroupOrderState, GroupProgress};
 use yixin_core::group::{AllocationPolicy, GroupOrderRequest};
 use yixin_core::{
     AccountId, Bar, Direction, InstrumentId, Money, Offset, OrderRequest, OrderStatus, Price,
 };
 use yixin_data::InstrumentSpecs;
+use yixin_scope_app::{GroupOrderState, GroupProgress};
 use yixin_scope_engine::LiveConfig;
 use yixin_scope_mod_multi_account::{
     AccountSession, GroupFanOut, GroupTracker, MultiAccountService, SinkCell, aggregate,
