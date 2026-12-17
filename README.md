@@ -276,7 +276,7 @@ $env:YIXIN_CTP_PASSWORD = "******"
 - `config/app.toml` 管初始资金、滑点、默认合约与周期、风控阈值、CTP 账户。首次可以从 `config/app.example.toml` 复制一份
 - `config/app.toml` 的 `[[nodes]]` 管交易节点：`id`、`endpoint`（主控拨号地址）、`listen`（节点监听地址）、`token`（共享口令）、`egress_ip`（只用于界面核对）、`disconnected_action`、`tls`、`tls_dir`；账户用 `node = "n1"` 归属到节点，不写就在主控本机直连
 - 证书默认放 `<数据根>/config/tls`，`tls_dir` 可指向别的目录：绝对路径原样用，相对路径按数据根解析。节点取 `server.pem` / `server-key.pem`，主控取 `client.pem` / `client-key.pem`，两边都认 `ca.pem`
-- `config/instruments.toml` 管合约规格，tick、乘数、保证金率、手续费、平今费率、交易小节。没配的用 `crates/data/src/specs.rs` 里的内置表兜底
+- `config/instruments.toml` 管合约规格，tick、乘数、保证金率、手续费、平今费率、交易小节。没配的用 `YiXinShared/crates/data/src/specs.rs` 里的内置表兜底
 - `config/products.toml` 管品种基本面，板块、报价单位、合约月份、最后交易日、交割方式、品种简介，在「品种规格」页维护
 - `YIXIN_ROOT` 指定工作区根目录，找不到就按「当前目录 → 可执行文件目录」的顺序探测
 
