@@ -190,6 +190,8 @@ impl BacktestEngine {
             created_at: ts,
             created_trading_day: day,
             trail_extreme: None,
+            skip_bars: 0,
+            extra_slip_ticks: 0,
         });
     }
 }

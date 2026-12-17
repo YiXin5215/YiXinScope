@@ -1,7 +1,7 @@
 use chrono::{NaiveDate, NaiveDateTime};
 use serde::{Deserialize, Serialize};
 use yixin_core::{Money, TradingCalendar};
-use yixin_risk::RiskLimits;
+use yixin_scope_risk::RiskLimits;
 
 /// 回测配置。
 #[derive(Debug, Clone)]

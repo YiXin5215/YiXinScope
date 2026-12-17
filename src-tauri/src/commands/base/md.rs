@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, State};
 use yixin_core::SpecSource;
-use yixin_gateway_ctp::{CtpMdConfig, GatewayError, MdGateway};
+use yixin_scope_gateway_ctp::{CtpMdConfig, GatewayError, MdGateway};
 
 use crate::startup::flow_tag;
 use crate::state::{append_live_bar, AppState};

@@ -81,7 +81,7 @@ impl AppPaths {
         }
         std::env::current_dir()
             .unwrap_or_else(|_| PathBuf::from("."))
-            .join("yixinscope-data")
+            .join("yixin-data")
     }
 
     /// 品牌目录：默认 `YiXinScope`；若上游旧目录 `YiXinTrader` 已存在而新目录尚未创建，

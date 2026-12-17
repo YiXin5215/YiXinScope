@@ -35,7 +35,7 @@ ui/.vite
 # CTP 合约表（启动时自动拉取重建，约 1.4 万条 / 5MB；缺失时回退内置规格表）
 /config/instruments.toml
 
-# 控制通道证书与私钥：`yixin-node certs` 生成，私钥一旦入库等于交出主控身份
+# 控制通道证书与私钥：`yixin-scope-node certs` 生成，私钥一旦入库等于交出主控身份
 /config/tls/
 *.pem
 *.key

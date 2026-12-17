@@ -49,13 +49,13 @@ impl LiveEngine {
 
         for alert in &alerts {
             match alert.level {
-                yixin_risk::AlertLevel::Critical => {
+                yixin_scope_risk::AlertLevel::Critical => {
                     tracing::error!(code = ?alert.code, "{}", alert.message);
                 }
-                yixin_risk::AlertLevel::Warning => {
+                yixin_scope_risk::AlertLevel::Warning => {
                     tracing::warn!(code = ?alert.code, "{}", alert.message);
                 }
-                yixin_risk::AlertLevel::Info => {
+                yixin_scope_risk::AlertLevel::Info => {
                     tracing::info!(code = ?alert.code, "{}", alert.message);
                 }
             }
@@ -64,19 +64,19 @@ impl LiveEngine {
         if RiskMonitor::has_margin_critical(&alerts) {
             if let Some(risk) = self.risk.as_mut() {
                 risk.halt_with(
-                    yixin_risk::HaltSource::Margin,
+                    yixin_scope_risk::HaltSource::Margin,
                     "保证金占用率达到危险阈值，已停止开仓",
                 );
             }
         } else if self
             .risk
             .as_ref()
-            .is_some_and(|r| r.is_halted_by(yixin_risk::HaltSource::Margin))
+            .is_some_and(|r| r.is_halted_by(yixin_scope_risk::HaltSource::Margin))
         {
             // 占用率回落到阈值以下（如主动减仓）时自动解除保证金熔断；
             // 不能依赖告警列表：同类告警有冷却期，冷却期内不会重现。
             if let Some(risk) = self.risk.as_mut() {
-                risk.resume(yixin_risk::HaltSource::Margin);
+                risk.resume(yixin_scope_risk::HaltSource::Margin);
             }
         }
         // 组合预算：组内保证金/名义敞口越界时停止开仓，越界消失后自动解除。
@@ -84,11 +84,11 @@ impl LiveEngine {
         if let Some(risk) = self.risk.as_mut() {
             if group_breach {
                 risk.halt_with(
-                    yixin_risk::HaltSource::GroupBudget,
+                    yixin_scope_risk::HaltSource::GroupBudget,
                     "组合预算超限，已停止开仓",
                 );
-            } else if risk.is_halted_by(yixin_risk::HaltSource::GroupBudget) {
-                risk.resume(yixin_risk::HaltSource::GroupBudget);
+            } else if risk.is_halted_by(yixin_scope_risk::HaltSource::GroupBudget) {
+                risk.resume(yixin_scope_risk::HaltSource::GroupBudget);
             }
         }
         self.maybe_emergency_flatten(ts);
@@ -101,7 +101,7 @@ impl LiveEngine {
     pub(super) fn group_exposures(
         &self,
         positions: &[yixin_core::Position],
-    ) -> Vec<yixin_risk::GroupExposure> {
+    ) -> Vec<yixin_scope_risk::GroupExposure> {
         if self.config.groups.is_empty() {
             return Vec::new();
         }
@@ -149,7 +149,7 @@ impl LiveEngine {
                 };
                 notional += unit * pos.qty() as f64;
             }
-            out.push(yixin_risk::GroupExposure {
+            out.push(yixin_scope_risk::GroupExposure {
                 name: group.name.clone(),
                 margin,
                 notional,
@@ -175,8 +175,8 @@ impl LiveEngine {
                     .emergency_flatten_on
                     .iter()
                     .any(|s| s == "daily_loss"),
-                risk.is_halted_by(yixin_risk::HaltSource::Margin),
-                risk.is_halted_by(yixin_risk::HaltSource::DailyLoss),
+                risk.is_halted_by(yixin_scope_risk::HaltSource::Margin),
+                risk.is_halted_by(yixin_scope_risk::HaltSource::DailyLoss),
             )
         };
         let trigger = (want_margin && margin_hit) || (want_daily && daily_hit);

@@ -4,13 +4,15 @@
 //! 只负责把分配结果落到各账户会话，并把「账户不可用 / 本地风控软拒单 /
 //! 柜台报错」折算成父单上的拒绝原因，绝不让单个账户失败拖垮整批。
 //!
-//! 对外的父子单契约复用 `yixin_app::dto`（`GroupProgress` / `GroupChildOrder` /
+//! 对外的父子单契约复用 `yixin_scope_app::dto`（`GroupProgress` / `GroupChildOrder` /
 //! `RejectedAccount`）：编排层不另造一套 UI 形状，事件与轮询共用同一份 wire 类型。
 
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use yixin_app::{GroupChildOrder, GroupOrderState, GroupProgress, RejectSource, RejectedAccount};
+use yixin_scope_app::{
+    GroupChildOrder, GroupOrderState, GroupProgress, RejectSource, RejectedAccount,
+};
 use yixin_core::group::{AccountQty, AllocationPolicy, GroupOrderRequest};
 use yixin_core::{
     AccountId, Direction, InstrumentId, Money, Offset, OrderId, OrderRequest, OrderType,

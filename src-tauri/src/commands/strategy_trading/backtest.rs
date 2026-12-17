@@ -3,11 +3,11 @@
 use std::sync::atomic::Ordering;
 
 use tauri::{Emitter, State};
-use yixin_app::BacktestRequest;
+use yixin_scope_app::BacktestRequest;
 #[cfg(feature = "strategy")]
-use yixin_app::OptimizeRequest;
+use yixin_scope_app::OptimizeRequest;
 #[cfg(feature = "strategy")]
-use yixin_mod_strategy_trading::OptimizationService;
+use yixin_scope_mod_strategy_trading::OptimizationService;
 
 use crate::state::{err, AppState};
 
@@ -18,7 +18,7 @@ pub(crate) async fn run_backtest(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
     req: BacktestRequest,
-) -> Result<yixin_engine::BacktestResult, String> {
+) -> Result<yixin_scope_engine::BacktestResult, String> {
     let service = state.backtest();
     let cancel = state.backtest_cancel.clone();
     cancel.store(false, Ordering::SeqCst);
@@ -42,7 +42,7 @@ pub(crate) async fn run_backtest_source(
     state: State<'_, AppState>,
     req: BacktestRequest,
     source: String,
-) -> Result<yixin_engine::BacktestResult, String> {
+) -> Result<yixin_scope_engine::BacktestResult, String> {
     let service = state.backtest();
     let cancel = state.backtest_cancel.clone();
     cancel.store(false, Ordering::SeqCst);
@@ -74,7 +74,7 @@ pub(crate) fn cancel_backtest(state: State<'_, AppState>) {
 pub(crate) async fn run_optimize(
     state: State<'_, AppState>,
     req: OptimizeRequest,
-) -> Result<yixin_app::OptimizeResponse, String> {
+) -> Result<yixin_scope_app::OptimizeResponse, String> {
     let service = OptimizationService::new(state.backtest());
 
     tauri::async_runtime::spawn_blocking(move || service.run(&req).map_err(err))

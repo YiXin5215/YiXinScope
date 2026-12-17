@@ -151,6 +151,8 @@ unsafe fn on_fill_inner(
                 commission,
                 realized_pnl: realized,
                 combo: None,
+                account: String::new(),
+                order_ref: order_ref.clone(),
             },
         );
         let now = chrono::Local::now().naive_local();
@@ -276,6 +278,7 @@ fn reject_order(ctx: &TdCtx, order_ref: &str, error_id: i32, msg: &str) {
         last_price: order.avg_fill_price,
         message: order.message.clone(),
         ts: now,
+        cancel_rejected: false,
     };
     drop(st);
     let _ = ctx.tx.send(Event::OrderUpdate(update));
@@ -412,6 +415,7 @@ fn build_order_update(raw: &CtpTradeOrder, ctx: &TdCtx) -> Option<OrderUpdate> {
         last_price,
         message: (!message.is_empty()).then_some(message),
         ts,
+        cancel_rejected: false,
     })
 }
 

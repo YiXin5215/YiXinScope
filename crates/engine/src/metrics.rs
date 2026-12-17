@@ -487,6 +487,8 @@ mod tests {
             commission: Money::from_yuan(fee),
             realized_pnl: Money::from_yuan(pnl),
             combo: None,
+            account: String::new(),
+            order_ref: String::new(),
         }
     }
 

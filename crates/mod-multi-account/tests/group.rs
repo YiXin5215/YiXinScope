@@ -7,18 +7,18 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use yixin_app::{GroupOrderState, GroupProgress};
+use yixin_scope_app::{GroupOrderState, GroupProgress};
 use yixin_core::group::{AllocationPolicy, GroupOrderRequest};
 use yixin_core::{
     AccountId, Bar, Direction, InstrumentId, Money, Offset, OrderRequest, OrderStatus, Price,
 };
 use yixin_data::InstrumentSpecs;
-use yixin_engine::LiveConfig;
-use yixin_mod_multi_account::{
+use yixin_scope_engine::LiveConfig;
+use yixin_scope_mod_multi_account::{
     AccountSession, GroupFanOut, GroupTracker, MultiAccountService, SinkCell, aggregate,
 };
-use yixin_mod_strategy_trading::{SessionSlot, TradingService};
-use yixin_risk::RiskLimits;
+use yixin_scope_mod_strategy_trading::{SessionSlot, TradingService};
+use yixin_scope_risk::RiskLimits;
 
 fn instrument() -> InstrumentId {
     "SHFE.rb2601".parse().unwrap()

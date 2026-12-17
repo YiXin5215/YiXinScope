@@ -213,7 +213,7 @@ pub(crate) fn system_health(state: State<'_, AppState>) -> SystemHealth {
             detail: format!("{} 不存在，使用默认配置", config_path.display()),
         }
     } else {
-        match yixin_app::AppConfig::load(&config_path) {
+        match yixin_scope_app::AppConfig::load(&config_path) {
             Ok(_) => HealthCheck {
                 name: "配置文件".into(),
                 level: HealthLevel::Ok,

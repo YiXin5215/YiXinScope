@@ -1,6 +1,6 @@
 //! 交易会话：模拟盘回放、CTP 实盘启停与会话快照轮询（多账户）。
 //!
-//! 会话对象统一由 `yixin_mod_multi_account` 管理：
+//! 会话对象统一由 `yixin_scope_mod_multi_account` 管理：
 //! - 主会话（模拟盘 / 无账户参数的旧调用）占用 `state.trading` 槽位；
 //! - CTP 账户会话各自持有独立槽位，并在注册表里按 [`AccountId`] 索引；
 //! - 行情连接由共享行情枢纽按「前置 + 券商 + 环境」合并，账户之间只做扇出。
@@ -10,15 +10,15 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use tauri::State;
-use yixin_app::SessionRequest;
+use yixin_scope_app::SessionRequest;
 use yixin_core::AccountId;
-use yixin_engine::LiveSnapshot;
-use yixin_gateway_ctp::CtpTdConfig;
-use yixin_mod_multi_account::{
+use yixin_scope_engine::LiveSnapshot;
+use yixin_scope_gateway_ctp::CtpTdConfig;
+use yixin_scope_mod_multi_account::{
     AccountSession, CtpSessionOptions, MdAttachConfig, MdGroupInfo, StopReport, TradingPoll,
     TradingSnapshot,
 };
-use yixin_mod_strategy_trading::{PositionStore, ReconcileReport, SessionSlot, TradingService};
+use yixin_scope_mod_strategy_trading::{PositionStore, ReconcileReport, SessionSlot, TradingService};
 
 #[cfg(feature = "strategy")]
 use super::instances::{restore_instances, session_instruments};
@@ -150,12 +150,12 @@ pub(crate) fn start_paper(
     // 其余周期走 bar 回放——主合约过数据门禁，其余订阅合约缺数据自动跳过；
     // 流速夹取到安全区间。
     let (bars, ticks, interval) = if req.period.trim().eq_ignore_ascii_case("tick") {
-        let plan = yixin_mod_strategy_trading::ReplayService::new(backtest)
+        let plan = yixin_scope_mod_strategy_trading::ReplayService::new(backtest)
             .plan_ticks(&req, interval_ms)
             .map_err(err)?;
         (Vec::new(), Some(plan.ticks), plan.interval_ms)
     } else {
-        let plan = yixin_mod_strategy_trading::ReplayService::new(backtest)
+        let plan = yixin_scope_mod_strategy_trading::ReplayService::new(backtest)
             .plan(&req, interval_ms)
             .map_err(err)?;
         (plan.bars, None, plan.interval_ms)
@@ -228,7 +228,7 @@ pub(crate) fn stop_all_trading(state: State<'_, AppState>) -> StopReport {
 #[tauri::command]
 pub(crate) fn list_sessions(
     state: State<'_, AppState>,
-) -> Vec<yixin_mod_multi_account::SessionSummary> {
+) -> Vec<yixin_scope_mod_multi_account::SessionSummary> {
     state.multi.list()
 }
 
@@ -363,7 +363,7 @@ pub(crate) fn start_ctp_trading(
                     )
                 })?;
                 let (gateway, events) =
-                    yixin_mod_multi_account::RemoteGateway::connect(&endpoint, &acc.name)
+                    yixin_scope_mod_multi_account::RemoteGateway::connect(&endpoint, &acc.name)
                         .map_err(err)?;
                 tracing::info!(
                     account = %acc.name,
@@ -371,7 +371,7 @@ pub(crate) fn start_ctp_trading(
                     address = %endpoint.address,
                     "账户走远程节点代理"
                 );
-                let gateway: Arc<dyn yixin_gateway_ctp::TdGatewayApi> = gateway;
+                let gateway: Arc<dyn yixin_scope_gateway_ctp::TdGatewayApi> = gateway;
                 let service = TradingService::remote(
                     live,
                     state.specs(),

@@ -37,7 +37,7 @@ fn main() {
 
     if env::var("CARGO_FEATURE_CTP").is_err() {
         println!(
-            "cargo:warning=yixin-gateway-ctp: 'ctp' feature 未启用，跳过 CTP SDK 绑定编译；\
+            "cargo:warning=yixin-scope-gateway-ctp: 'ctp' feature 未启用，跳过 CTP SDK 绑定编译；\
              如需接入真实 CTP，请使用 --features ctp 并提供 CTP SDK。"
         );
         return;

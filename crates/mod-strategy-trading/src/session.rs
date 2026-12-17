@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex, TryLockError};
 use std::time::{Duration, Instant};
 
 use yixin_core::{Bar, Tick};
-use yixin_engine::LiveSnapshot;
+use yixin_scope_engine::LiveSnapshot;
 
 use crate::TradingService;
 

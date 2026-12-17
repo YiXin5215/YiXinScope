@@ -7,9 +7,9 @@ use sha2::{Digest, Sha256};
 use yixin_core::ParamValue;
 use yixin_strategy::ScriptStrategy;
 
-use yixin_app::dto::{ScriptParamSpec, StrategyInfo, StrategyVersion};
-use yixin_app::error::{AppError, AppResult};
-use yixin_app::paths::AppPaths;
+use yixin_scope_app::dto::{ScriptParamSpec, StrategyInfo, StrategyVersion};
+use yixin_scope_app::error::{AppError, AppResult};
+use yixin_scope_app::paths::AppPaths;
 
 /* ------------------------------ 策略管理 ------------------------------ */
 

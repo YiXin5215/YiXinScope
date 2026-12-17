@@ -341,7 +341,7 @@ pub fn flatten_all(hub: &MultiAccountService) -> GlobalFlattenReport {
                     Side::Long => Direction::Sell,
                     Side::Short => Direction::Buy,
                 };
-                let legs = yixin_mod_strategy_trading::close_legs(&position, None, None)
+                let legs = yixin_scope_mod_strategy_trading::close_legs(&position, None, None)
                     .map_err(|e| e.to_string())?;
                 for (qty, offset) in legs {
                     let request =

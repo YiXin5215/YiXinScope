@@ -1,6 +1,6 @@
 //! 回测 HTML 报告：自包含单文件，内嵌 SVG 图表，不依赖外部资源。
 //!
-//! 供 CLI `yixin report`、Tauri `export_report` 与前端“导出报告”按钮共用。
+//! 供 CLI `yixin-scope report`、Tauri `export_report` 与前端“导出报告”按钮共用。
 
 use std::fmt::Write as _;
 use std::path::Path;

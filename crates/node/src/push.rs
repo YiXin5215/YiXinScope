@@ -11,9 +11,9 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
 use crossbeam_channel::{Receiver, RecvTimeoutError, Sender, TrySendError, bounded, unbounded};
-use yixin_tls::Stream;
-use yixin_wire::frame::write_frame;
-use yixin_wire::protocol::Push;
+use yixin_scope_tls::Stream;
+use yixin_scope_wire::frame::write_frame;
+use yixin_scope_wire::protocol::Push;
 
 static NEXT_SINK: AtomicU64 = AtomicU64::new(1);
 

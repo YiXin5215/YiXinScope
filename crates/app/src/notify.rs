@@ -12,7 +12,7 @@ use std::time::Duration;
 
 use chrono::NaiveDateTime;
 use crossbeam_channel::{Sender, TrySendError, bounded};
-use yixin_risk::{AlertCode, AlertLevel, RiskAlert};
+use yixin_scope_risk::{AlertCode, AlertLevel, RiskAlert};
 
 use crate::config::NotifyConfig;
 

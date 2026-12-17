@@ -6,15 +6,15 @@ use std::time::Duration;
 
 use chrono::{Local, NaiveTime};
 use tauri::Manager;
-use yixin_app::AppPaths;
+use yixin_scope_app::AppPaths;
 use yixin_data::{ContractRow, InstrumentSpecs};
-use yixin_gateway_ctp::CtpTdConfig;
-use yixin_mod_strategy_trading::fetch_ctp_instruments;
+use yixin_scope_gateway_ctp::CtpTdConfig;
+use yixin_scope_mod_strategy_trading::fetch_ctp_instruments;
 
 use crate::commands::announce;
 use crate::state::AppState;
 
-pub(crate) use yixin_app::flow_tag;
+pub(crate) use yixin_scope_app::flow_tag;
 
 /// 启动时在后台拉取 CTP 合约表，成功后重建 `config/instruments.toml` 并热替换内存规格。
 ///
@@ -110,7 +110,7 @@ fn try_begin_refresh() -> Option<RefreshGuard> {
 
 /// 统一补齐入口：扫描全部已落盘的 1m/1d 数据集，逐个用新浪做尾部追加更新。
 ///
-/// 「尾部追加」语义由 [`yixin_app::DataService::update_from_sina`] 保证：
+/// 「尾部追加」语义由 [`yixin_scope_app::DataService::update_from_sina`] 保证：
 /// 早于已有最后一根的 bar 全部丢弃，不覆盖历史；同一轮内每个数据集之间
 /// 留出间隔，避免触发新浪限频。每补到一个数据集就广播 `data-changed`，
 /// 前端据此增量刷新。
@@ -267,8 +267,8 @@ pub(crate) fn spawn_market_data_scheduler(handle: &tauri::AppHandle) {
 pub fn init_tracing(paths: &AppPaths) {
     use tracing_subscriber::EnvFilter;
     let filter = EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| EnvFilter::new("info,yixinscope=debug,yixin_app=debug"));
-    let writer = tracing_appender::rolling::daily(paths.logs_dir(), "yixinscope.log");
+        .unwrap_or_else(|_| EnvFilter::new("info,yixin_scope_desktop=debug,yixin_scope_app=debug"));
+    let writer = tracing_appender::rolling::daily(paths.logs_dir(), "yixin-scope.log");
     let (writer, guard) = tracing_appender::non_blocking(writer);
     // 日志守卫需要活到进程结束；桌面端没有优雅退出点，直接泄漏最简单。
     Box::leak(Box::new(guard));

@@ -138,6 +138,7 @@ refactor(app): 拆分回测服务中的报告生成逻辑
 - **动作**：`cancel_replace_order` 表示撤旧挂新；`fill` 仅用于网关/落盘适配层，如 `TdSnapshot.fills`。既有同时承载本地条件单改触发价的混合改价入口保留 `modify_order`/`modify`，新增动作不再使用该名。
 - **单位**：比例 `_ratio`（0..1）、百分数 `_pct`（0..100）、基点 `_bps`、tick 数 `_ticks`、手数 `_lots`、数量 `_qty`，金额优先 `Money`，价格优先 `Price`。
 - **兼容边界**：CTP/TORA/新浪等外部协议字段、旧 SQLite/JSONL/localStorage 已落盘字段、Rhai 脚本回调字段保留适配名，不得扩散到新公共 DTO；本仓 `StrategySlot` 等内核实现名属此类。
+- **软件包与制品**：Cargo 包、npm 包与 Tauri 桌面包统一用 `yixin-<产品>-<模块>`（小写 kebab-case；产品为 `trader`/`arbitrage`/`scope`/`chasing`/`factor`），Rust crate 引用转 `yixin_<产品>_<模块>`；桌面端包与二进制为 `yixin-<产品>-desktop`，CLI 二进制为 `yixin-<产品>`，节点等辅助二进制为 `yixin-<产品>-<模块>`；Tauri `productName` 保持 `YiXin<产品>`，`identifier` 统一 `com.yixin.<产品>`。
 
 ## 行为准则
 

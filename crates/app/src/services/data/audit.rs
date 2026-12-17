@@ -114,7 +114,7 @@ impl DataService {
                 .push("未发现可疑数据集；回测前置检查不会提示数据风险".into());
         } else {
             report.messages.push(format!(
-                "{} 个数据集被标记为可疑（仅标记未删除）。确认后用 `yixin data audit --clean` 预览、再 `--yes` 执行清理",
+                "{} 个数据集被标记为可疑（仅标记未删除）。确认后用 `yixin-scope data audit --clean` 预览、再 `--yes` 执行清理",
                 report.suspects.len()
             ));
         }
@@ -299,7 +299,7 @@ impl DataService {
             .flat_map(|s| s.codes.iter().map(String::as_str))
             .collect();
         report.messages.push(format!(
-            "该区间数据被审计标记为可疑（{}）：回测结论可能受数据缺陷影响，详见 `yixin data audit`",
+            "该区间数据被审计标记为可疑（{}）：回测结论可能受数据缺陷影响，详见 `yixin-scope data audit`",
             codes.into_iter().collect::<Vec<_>>().join(", ")
         ));
         if report.level == "ok" {

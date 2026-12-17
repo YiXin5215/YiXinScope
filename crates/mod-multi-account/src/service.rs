@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use yixin_app::error::{AppError, AppResult};
+use yixin_scope_app::error::{AppError, AppResult};
 use yixin_core::AccountId;
 
 use crate::dto::SessionSummary;

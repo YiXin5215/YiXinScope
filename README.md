@@ -1,12 +1,12 @@
 # YiXinScope
 
-[![CI](https://github.com/YiXin5215/YiXinTrader/actions/workflows/ci.yml/badge.svg)](https://github.com/YiXin5215/YiXinTrader/actions/workflows/ci.yml)
+[![CI](https://github.com/YiXin5215/YiXinScope/actions/workflows/ci.yml/badge.svg)](https://github.com/YiXin5215/YiXinScope/actions/workflows/ci.yml)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
 [![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](https://www.rust-lang.org)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)](#环境要求)
 [![CLA](https://img.shields.io/badge/CLA-required-blueviolet.svg)](CLA.md)
 
-一个用 Rust 写的期货 CTA 系统。行情、策略、回测、参数优化、模拟盘、CTP 实盘走同一条链路，共用同一个撮合器、同一本账户簿、同一套风控和交易日历。命令行能跑，Tauri 桌面端也能跑。多账户可以拆到多台机器上，每台一个 `yixin-node` 代理进程、一条独立公网出口，策略、风控、账本仍在主控。
+一个用 Rust 写的期货 CTA 系统。行情、策略、回测、参数优化、模拟盘、CTP 实盘走同一条链路，共用同一个撮合器、同一本账户簿、同一套风控和交易日历。命令行能跑，Tauri 桌面端也能跑。多账户可以拆到多台机器上，每台一个 `yixin-scope-node` 代理进程、一条独立公网出口，策略、风控、账本仍在主控。
 
 *An open-source Rust futures CTA system for Chinese commodity and financial futures. One matching engine serves backtesting, paper trading and CTP live trading, plus a Tauri desktop workbench.*
 
@@ -48,13 +48,13 @@
 | 层 | 跑什么 | 部署位置 |
 | --- | --- | --- |
 | 主控（桌面端 + CLI） | 策略、回测、风控、账本、下单调度、群组拆单、全局风控 L2 | 一台 |
-| 节点 `yixin-node` | 只做柜台代理：登录、报单、撤单、回报转发、行情订阅 | 每台机器一个 |
+| 节点 `yixin-scope-node` | 只做柜台代理：登录、报单、撤单、回报转发、行情订阅 | 每台机器一个 |
 
 两边走一条自定义帧协议：4 字节大端长度 + UTF-8 JSON。握手时校验协议版本、共享口令和两端时钟，偏差超过 5 秒直接拒绝；报单去重窗口、断线期间的回报补发都落在节点侧，主控重连不会重复下单，也不会丢活动单的状态。
 
 - **账户归属**：`[[accounts]] node = "n1"`。不写就留在主控本机直连柜台，行为和旧版本完全一致。
 - **主控失联**：节点默认拒绝开仓并撤掉活动单（`disconnected_action = "block_open"`），不替你平仓；想更保守可设 `halt`。
-- **通道加密**：跨公网必须开 `tls = true`。`yixin-node certs` 生成一套自签 CA + 节点证书 + 主控证书，全公司共用这套 CA：节点出示服务器证书，主控出示客户端证书，双方互验。
+- **通道加密**：跨公网必须开 `tls = true`。`yixin-scope-node certs` 生成一套自签 CA + 节点证书 + 主控证书，全公司共用这套 CA：节点出示服务器证书，主控出示客户端证书，双方互验。
 - **职责边界**：策略、账本、风控只有一份，都在主控。节点挂了只是那台机器的柜台断了，其他节点和主控照常。
 
 ## 工程约定
@@ -80,7 +80,7 @@
 | 桌面端 | Tauri 2 + React + TypeScript + Vite |
 | 行情存储 | 本地 Parquet Bar 库，按合约和周期分目录，支持 CSV 导入与 CTP 行情录制 |
 | 交易通道 | CTP（期货公司柜台 / SimNow 仿真），默认构建不编译 C++ |
-| 多机通道 | 主控 + `yixin-node` 节点代理，自有帧协议（长度前缀 + JSON），rustls 双向 TLS + 自签 CA |
+| 多机通道 | 主控 + `yixin-scope-node` 节点代理，自有帧协议（长度前缀 + JSON），rustls 双向 TLS + 自签 CA |
 | 测试 | 单元测试 + 集成测试，撮合、账户、风控、日历、绩效、多账户各有覆盖 |
 
 ## 目录结构
@@ -95,11 +95,11 @@ crates/
   gateway-ctp/          CTP 行情/交易网关（默认纯 Rust，开了 ctp feature 才编译 C++ bridge）
   wire/                 主控与节点之间的帧编解码和协议消息
   tls/                  控制通道 mTLS：rustls 封装、自签证书生成与校验
-  node/                 yixin-node 节点代理：只做柜台连接、回报转发与行情推送
+  node/                 yixin-scope-node 节点代理：只做柜台连接、回报转发与行情推送
   app/                  应用框架：配置、DTO、路径、数据服务，以及模块注册框架
   mod-strategy-trading/ 策略交易模块：策略管理、回测、优化、实盘交易与合规
   mod-multi-account/    多账户模块：会话注册表、共享行情枢纽、群组拆单、全局风控 L2
-  cli/                  命令行入口（yixin）
+  cli/                  命令行入口（yixin-scope）
 src-tauri/              桌面壳，Tauri 2 应用，独立 workspace
 ui/                     React + TypeScript 前端，构建到 ui/dist
 config/                 app.toml、products.toml、trading_calendar.toml
@@ -124,70 +124,70 @@ CTP SDK 受授权限制，不随仓库分发。需要的话自己准备，按 [3
 cargo build --workspace
 
 # 生成 500 根确定性模拟日线
-cargo run -p yixin-cli -- synth --instrument rb --bars 500
+cargo run -p yixin-scope-cli -- synth --instrument rb --bars 500
 
 # 双均线回测，结果直接打在终端
-cargo run -p yixin-cli -- backtest --instrument rb --strategy sma --fast 5 --slow 20 --lots 1
+cargo run -p yixin-scope-cli -- backtest --instrument rb --strategy sma --fast 5 --slow 20 --lots 1
 ```
 
 其余常用命令，按需要用。
 
 ```powershell
 # 完整结果：逐 bar 权益 + 成交明细（JSON）
-cargo run -p yixin-cli -- backtest --instrument rb --full
+cargo run -p yixin-scope-cli -- backtest --instrument rb --full
 
 # 把撮合成本算进去：滑点、参与率、保证金优惠、策略参数
-cargo run -p yixin-cli -- backtest --instrument rb --slippage-ticks 2 --max-fill-participation 0.1 --margin-discount 0.5 --param fast=3
+cargo run -p yixin-scope-cli -- backtest --instrument rb --slippage-ticks 2 --max-fill-participation 0.1 --margin-discount 0.5 --param fast=3
 # tick 级回测 + 蒙特卡洛鲁棒性检验
-cargo run -p yixin-cli -- backtest --instrument rb --tick --monte-carlo
+cargo run -p yixin-scope-cli -- backtest --instrument rb --tick --monte-carlo
 
 # 网格 / 随机 / 遗传三种优化方式
-cargo run -p yixin-cli -- optimize --instrument rb --fast 3,5,8,13 --slow 20,40,60 --top 10
-cargo run -p yixin-cli -- optimize --mode random --samples 200 --seed 7 --grid fast=3,5,8 --grid slow=20,60
-cargo run -p yixin-cli -- optimize --mode ga --population-size 40 --generations 20 --split 0.7
-cargo run -p yixin-cli -- optimize --strategy script:donchian_breakout --grid entry=10,20,30 --grid exit=5,10 --json
+cargo run -p yixin-scope-cli -- optimize --instrument rb --fast 3,5,8,13 --slow 20,40,60 --top 10
+cargo run -p yixin-scope-cli -- optimize --mode random --samples 200 --seed 7 --grid fast=3,5,8 --grid slow=20,60
+cargo run -p yixin-scope-cli -- optimize --mode ga --population-size 40 --generations 20 --split 0.7
+cargo run -p yixin-scope-cli -- optimize --strategy script:donchian_breakout --grid entry=10,20,30 --grid exit=5,10 --json
 
 # walk-forward：前 70% 调参，后 30% 验证
-cargo run -p yixin-cli -- optimize --instrument rb --strategy sma --fast 3,5,8 --slow 20,40 --split 0.7
+cargo run -p yixin-scope-cli -- optimize --instrument rb --strategy sma --fast 3,5,8 --slow 20,40 --split 0.7
 
 # 通道突破和脚本策略
-cargo run -p yixin-cli -- backtest --instrument rb --strategy breakout --entry 20 --exit 10
-cargo run -p yixin-cli -- backtest --instrument rb --strategy script:donchian_breakout
+cargo run -p yixin-scope-cli -- backtest --instrument rb --strategy breakout --entry 20 --exit 10
+cargo run -p yixin-scope-cli -- backtest --instrument rb --strategy script:donchian_breakout
 
 # 导出自包含 HTML 报告，默认写进 output/
-cargo run -p yixin-cli -- backtest --instrument rb --strategy breakout --report
-cargo run -p yixin-cli -- report --instrument rb --strategy sma --out output\rb.html
+cargo run -p yixin-scope-cli -- backtest --instrument rb --strategy breakout --report
+cargo run -p yixin-scope-cli -- report --instrument rb --strategy sma --out output\rb.html
 
 # 数据管理
-cargo run -p yixin-cli -- data
-cargo run -p yixin-cli -- data info
-cargo run -p yixin-cli -- data fetch --instrument rb --period 1m --source sina --from 2024-01-01
-cargo run -p yixin-cli -- data update --all
-cargo run -p yixin-cli -- data contracts --exchange SHFE --product rb
-cargo run -p yixin-cli -- data readiness --instrument rb --period 1m --from 2024-01-01
-cargo run -p yixin-cli -- data export --instrument rb --format parquet
-cargo run -p yixin-cli -- data delete --instrument rb --from 2024-03-01 --to 2024-03-31          # 只预览
-cargo run -p yixin-cli -- data delete --instrument rb --from 2024-03-01 --to 2024-03-31 --yes    # 真删
-cargo run -p yixin-cli -- data validate
+cargo run -p yixin-scope-cli -- data
+cargo run -p yixin-scope-cli -- data info
+cargo run -p yixin-scope-cli -- data fetch --instrument rb --period 1m --source sina --from 2024-01-01
+cargo run -p yixin-scope-cli -- data update --all
+cargo run -p yixin-scope-cli -- data contracts --exchange SHFE --product rb
+cargo run -p yixin-scope-cli -- data readiness --instrument rb --period 1m --from 2024-01-01
+cargo run -p yixin-scope-cli -- data export --instrument rb --format parquet
+cargo run -p yixin-scope-cli -- data delete --instrument rb --from 2024-03-01 --to 2024-03-31          # 只预览
+cargo run -p yixin-scope-cli -- data delete --instrument rb --from 2024-03-01 --to 2024-03-31 --yes    # 真删
+cargo run -p yixin-scope-cli -- data validate
 
 # 策略脚本：查看、默认参数、保存、版本、回滚
-cargo run -p yixin-cli -- strategies
-cargo run -p yixin-cli -- strategies show donchian_breakout
-cargo run -p yixin-cli -- strategies save my_strategy --file .\my_strategy.rhai
-cargo run -p yixin-cli -- strategies rollback my_strategy --version 1
+cargo run -p yixin-scope-cli -- strategies
+cargo run -p yixin-scope-cli -- strategies show donchian_breakout
+cargo run -p yixin-scope-cli -- strategies save my_strategy --file .\my_strategy.rhai
+cargo run -p yixin-scope-cli -- strategies rollback my_strategy --version 1
 
 # 单独体检一批数据
-cargo run -p yixin-cli -- quality --instrument rb
+cargo run -p yixin-scope-cli -- quality --instrument rb
 ```
 
 要跑多机，再补两个命令：主控或任意一台机器生成一套证书，然后每台机器起自己的节点。
 
 ```powershell
 # 生成控制通道证书，写到 <数据根>/config/tls；--san 补节点机的公网 IP 或域名
-cargo run -p yixin-node -- certs --root D:\YiXinScope --san 203.0.113.7
+cargo run -p yixin-scope-node -- certs --root D:\YiXinScope --san 203.0.113.7
 
 # 在节点机上起代理，id 要和 config/app.toml 里 [[nodes]] 的 id 对上
-cargo run -p yixin-node -- --node-id n1 --root D:\YiXinScope
+cargo run -p yixin-scope-node -- --node-id n1 --root D:\YiXinScope
 ```
 
 把证书目录复制到每台节点与主控，在 `[[nodes]]` 里打开 `tls = true`，账户写 `node = "n1"`，主控就会通过那台机器的出口报单。
@@ -195,7 +195,7 @@ cargo run -p yixin-node -- --node-id n1 --root D:\YiXinScope
 导入 CSV，列顺序是 `date[,time],open,high,low,close,volume[,open_interest]`。
 
 ```powershell
-cargo run -p yixin-cli -- import --instrument rb --csv D:\data\rb_1d.csv
+cargo run -p yixin-scope-cli -- import --instrument rb --csv D:\data\rb_1d.csv
 ```
 
 报告是一个内嵌 SVG 的 HTML 文件，双击就能看，不用装 Python。
@@ -256,7 +256,7 @@ npm run build
 
 ```powershell
 # 手动指定 feature，需要 MSVC（或 MinGW）和 CTP API 头文件与库
-cargo build -p yixin-gateway-ctp --features ctp
+cargo build -p yixin-scope-gateway-ctp --features ctp
 cd src-tauri; cargo build --features ctp
 
 # 或者直接跑脚本，会自动检测 CTP SDK，编译桌面端和 CLI
@@ -290,10 +290,10 @@ cargo test --workspace
 cargo clippy --workspace --all-targets
 
 # 多账户专项：会话隔离、群组等价性、全局闸、审计
-cargo test -p yixin-mod-multi-account
+cargo test -p yixin-scope-mod-multi-account
 
 # 节点与控制通道：mTLS 互认、时钟偏差、帧协议
-cargo test -p yixin-tls -p yixin-wire
+cargo test -p yixin-scope-tls -p yixin-scope-wire
 
 # 桌面壳
 cargo test --manifest-path src-tauri/Cargo.toml --lib
@@ -321,7 +321,7 @@ npm --prefix ui test
 能。在 `config/app.toml` 的 `[[accounts]]` 配好账户，桌面端右上角选行情源就连上了。`config/app.example.toml` 里有 SimNow 仿真账户的例子。默认构建不带 C++，要实盘得自备 CTP API 库，用 `--features ctp` 编译，目前只有 Windows 支持。
 
 **多台机器怎么部署？账户怎么分散到不同出口？**
-一台做主控，跑桌面端或 CLI，策略、风控、账本都在这里；其余每台机器跑一个 `yixin-node --node-id nX`，只代理柜台连接。`config/app.toml` 里给每台机器写一条 `[[nodes]]`，账户加 `node = "n1"` 就归到那台机器，报单从它的公网出口出去。跨公网记得 `tls = true`，证书用 `yixin-node certs` 生成后整套复制过去。
+一台做主控，跑桌面端或 CLI，策略、风控、账本都在这里；其余每台机器跑一个 `yixin-scope-node --node-id nX`，只代理柜台连接。`config/app.toml` 里给每台机器写一条 `[[nodes]]`，账户加 `node = "n1"` 就归到那台机器，报单从它的公网出口出去。跨公网记得 `tls = true`，证书用 `yixin-scope-node certs` 生成后整套复制过去。
 
 **和 vn.py、backtrader 这些比呢？**
 Python 那边胜在策略库和社区。这个项目押的是 Rust 单栈，回测、模拟盘、实盘同一套撮合、账户、风控、日历，账目全程整数计价，交付物是原生可执行文件加桌面端，不依赖 Python 运行时。两边不冲突，哪个顺手用哪个。你也可以把它当成「回测和实盘同一本账」的参考实现。

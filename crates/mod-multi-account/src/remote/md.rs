@@ -13,8 +13,8 @@ use std::thread::{self, JoinHandle};
 
 use crossbeam_channel::{Sender, bounded};
 use yixin_core::{InstrumentId, SpecSource, Tick, TradingCalendar};
-use yixin_gateway_ctp::CtpMdConfig;
-use yixin_wire::protocol::{Key, MdOpen, Push, Request, Response, Role};
+use yixin_scope_gateway_ctp::CtpMdConfig;
+use yixin_scope_wire::protocol::{Key, MdOpen, Push, Request, Response, Role};
 
 use super::conn::{Conn, self_lock};
 use super::gateway::{NodeEndpoint, NodeRegistry};

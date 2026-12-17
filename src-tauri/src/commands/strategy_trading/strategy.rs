@@ -11,7 +11,7 @@ use crate::state::{err, AppState};
 #[tauri::command]
 pub(crate) fn list_strategies(
     state: State<'_, AppState>,
-) -> Result<Vec<yixin_app::StrategyInfo>, String> {
+) -> Result<Vec<yixin_scope_app::StrategyInfo>, String> {
     state.strategies().list().map_err(err)
 }
 
@@ -30,7 +30,7 @@ pub(crate) fn strategy_param_defaults(
 pub(crate) fn strategy_param_schema(
     state: State<'_, AppState>,
     name: String,
-) -> Result<Vec<yixin_app::ScriptParamSpec>, String> {
+) -> Result<Vec<yixin_scope_app::ScriptParamSpec>, String> {
     state.strategies().param_schema(&name).map_err(err)
 }
 
@@ -46,7 +46,7 @@ pub(crate) fn save_strategy(
     state: State<'_, AppState>,
     name: String,
     source: String,
-) -> Result<yixin_app::StrategyVersion, String> {
+) -> Result<yixin_scope_app::StrategyVersion, String> {
     state.strategies().save(&name, &source).map_err(err)
 }
 

@@ -1,5 +1,5 @@
 [package]
-name = "yixin-engine"
+name = "yixin-scope-engine"
 description = "回测/实盘引擎：撮合、账户、绩效指标、参数扫描、实盘事件循环"
 version.workspace = true
 edition.workspace = true
@@ -10,7 +10,8 @@ publish.workspace = true
 [dependencies]
 yixin-core = { workspace = true }
 yixin-strategy = { workspace = true }
-yixin-risk = { workspace = true }
+yixin-engine = { workspace = true }
+yixin-scope-risk = { workspace = true }
 chrono = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

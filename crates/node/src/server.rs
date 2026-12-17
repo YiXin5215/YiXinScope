@@ -10,13 +10,13 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use yixin_app::AppPaths;
-use yixin_app::config::{AccountConfig, AppConfig, NodeConfig};
-use yixin_app::flow_tag;
+use yixin_scope_app::AppPaths;
+use yixin_scope_app::config::{AccountConfig, AppConfig, NodeConfig};
+use yixin_scope_app::flow_tag;
 use yixin_core::{SpecSource, TradingCalendar};
-use yixin_tls::{Paths as TlsPaths, Stream};
-use yixin_wire::frame::{read_frame, write_frame};
-use yixin_wire::protocol::{
+use yixin_scope_tls::{Paths as TlsPaths, Stream};
+use yixin_scope_wire::frame::{read_frame, write_frame};
+use yixin_scope_wire::protocol::{
     AccountInfo, CLOCK_SKEW_NOTICE_MS, Hello, Key, MAX_CLOCK_SKEW_MS, PROTOCOL_VERSION, Request,
     Response, Role, Welcome,
 };
@@ -36,7 +36,7 @@ pub(crate) struct NodeServer {
     listen: String,
     token: String,
     /// 控制通道的 mTLS 服务端；`None` 表示明文。
-    tls: Option<yixin_tls::Server>,
+    tls: Option<yixin_scope_tls::Server>,
     accounts: HashMap<String, Arc<AccountHost>>,
     /// 已连上的行情数据连接，按 `md_id` 索引，等行情控制连接来认领。
     md_ticks: Mutex<HashMap<u64, PushSink>>,
@@ -179,7 +179,7 @@ impl NodeServer {
             reject(&mut stream, &self.node_id, 0);
             return;
         }
-        let now = yixin_wire::now_ms();
+        let now = yixin_scope_wire::now_ms();
         // `ts_ms == 0` 表示对端没提供时间（老版本主控）：跳过校时，不因此断链。
         let clock_skew_ms = if hello.ts_ms == 0 {
             0
@@ -353,7 +353,11 @@ impl NodeServer {
         tracing::info!(md_id, "主控行情控制连接已断开");
     }
 
-    fn open_md(&self, cfg: &yixin_wire::protocol::MdOpen, md_id: u64) -> Result<MdLink, String> {
+    fn open_md(
+        &self,
+        cfg: &yixin_scope_wire::protocol::MdOpen,
+        md_id: u64,
+    ) -> Result<MdLink, String> {
         let account = self
             .accounts
             .values()
@@ -415,7 +419,7 @@ fn build_host(
     order_ref_file: PathBuf,
     dedupe_file: PathBuf,
     flow_dir: PathBuf,
-    action: yixin_app::config::StaleAction,
+    action: yixin_scope_app::config::StaleAction,
 ) -> anyhow::Result<Arc<AccountHost>> {
     AccountHost::new(
         account,
@@ -437,7 +441,7 @@ fn reject(writer: &mut Stream, node_id: &str, clock_skew_ms: i64) {
             node_id: String::new(),
             version: PROTOCOL_VERSION,
             accounts: Vec::new(),
-            ts_ms: yixin_wire::now_ms(),
+            ts_ms: yixin_scope_wire::now_ms(),
             clock_skew_ms,
         },
     );

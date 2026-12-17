@@ -1,7 +1,7 @@
 //! 多账户编排层：会话注册表、生命周期隔离与共享行情枢纽。
 //!
-//! 本模块是组合根（ADR-001）：允许单向依赖 [`yixin_mod_strategy_trading`]，
-//! 反向禁止；跨层数据只走 `yixin_app::dto` 与 [`dto`] 中的契约类型。
+//! 本模块是组合根（ADR-001）：允许单向依赖 [`yixin_scope_mod_strategy_trading`]，
+//! 反向禁止；跨层数据只走 `yixin_scope_app::dto` 与 [`dto`] 中的契约类型。
 //!
 //! - [`AccountSession`]：一个账户一个会话，持有独立的会话槽位与停止标志；
 //! - [`MultiAccountService`]：会话注册表，负责默认账户解析与批量停止；

@@ -4,7 +4,7 @@
 //! 这里用 rustls（ring 后端，纯 Rust，不要 cmake/nasm）把整条控制通道套进
 //! 双向认证的 TLS：节点出示服务器证书，主控出示客户端证书，两边互验 CA。
 //!
-//! 证书用 `yixin-node certs` 生成一套自签的 CA + 服务器 + 客户端证书，
+//! 证书用 `yixin-scope-node certs` 生成一套自签的 CA + 服务器 + 客户端证书，
 //! 通过 `[[nodes]] tls = true` 打开。不是 mTLS 就必须显式关闭它，
 //! 因为明文通道只适合回环或专线。
 
@@ -26,7 +26,7 @@ use rustls::{
 ///
 /// 固定用这个名字，节点证书的 SAN 里带上它，主控就不必为每台机器配域名；
 /// 换机器只换 CA 和证书，不动连接参数。
-pub const SERVER_NAME: &str = "yixin-node";
+pub const SERVER_NAME: &str = "yixin-scope-node";
 
 /// 证书目录里的标准文件名。
 pub const CA_PEM: &str = "ca.pem";
@@ -326,7 +326,7 @@ impl Paths {
         for path in [&self.ca, &self.cert, &self.key] {
             if !path.exists() {
                 bail!(
-                    "缺少证书文件 {}；先执行 `yixin-node certs --root <数据目录>` 生成",
+                    "缺少证书文件 {}；先执行 `yixin-scope-node certs --root <数据目录>` 生成",
                     path.display()
                 );
             }
@@ -339,7 +339,7 @@ impl Paths {
 ///
 /// 全公司一套 CA 就够：每台机器复制同一份 `ca.pem`/`server*.pem`/`client*.pem`，
 /// 节点只认这个 CA 签发的客户端证书，主控只认这个 CA 签发的节点证书。
-/// `extra_sans` 可以补节点机的域名或公网 IP，回环与 `yixin-node` 名字默认就有。
+/// `extra_sans` 可以补节点机的域名或公网 IP，回环与 `yixin-scope-node` 名字默认就有。
 pub fn generate(dir: &Path, extra_sans: &[String]) -> Result<()> {
     use rcgen::{
         BasicConstraints, CertificateParams, DnType, ExtendedKeyUsagePurpose, IsCa, KeyPair,
@@ -433,7 +433,7 @@ mod tests {
 
     fn temp_dir(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "yixin-tls-{tag}-{}-{:?}",
+            "yixin-scope-tls-{tag}-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));

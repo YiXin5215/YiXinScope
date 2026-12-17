@@ -72,6 +72,7 @@ impl SimRouter {
                     last_price: None,
                     message: Some(format!("缺少合约规格 {}", bar.instrument)),
                     ts: bar.dt,
+                    cancel_rejected: false,
                 }));
                 continue;
             };
@@ -89,6 +90,7 @@ impl SimRouter {
                         last_price: Some(price),
                         message: None,
                         ts: bar.dt,
+                        cancel_rejected: false,
                     }));
                     if qty < order.request.qty {
                         if order.request.order_type == OrderType::FAK {
@@ -100,6 +102,7 @@ impl SimRouter {
                                 last_price: None,
                                 message: Some("FAK 未成交部分已撤".into()),
                                 ts: bar.dt,
+                                cancel_rejected: false,
                             }));
                         } else {
                             keep.push(order);
@@ -115,6 +118,7 @@ impl SimRouter {
                         last_price: None,
                         message: Some(msg),
                         ts: bar.dt,
+                        cancel_rejected: false,
                     }));
                 }
                 MatchOutcome::Rejected(msg) => {
@@ -125,6 +129,7 @@ impl SimRouter {
                         last_price: None,
                         message: Some(msg),
                         ts: bar.dt,
+                        cancel_rejected: false,
                     }));
                 }
             }
@@ -147,6 +152,8 @@ impl OrderRouter for SimRouter {
             created_at: now,
             created_trading_day: trading_day,
             trail_extreme: None,
+            skip_bars: 0,
+            extra_slip_ticks: 0,
         });
         Ok(id)
     }

@@ -1,5 +1,5 @@
 [package]
-name = "yixin-app"
+name = "yixin-scope-app"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,8 +11,8 @@ publish.workspace = true
 yixin-core = { workspace = true }
 yixin-data = { workspace = true }
 yixin-strategy = { workspace = true }
-yixin-engine = { workspace = true }
-yixin-risk = { workspace = true }
+yixin-scope-engine = { workspace = true }
+yixin-scope-risk = { workspace = true }
 
 chrono = { workspace = true }
 serde = { workspace = true }

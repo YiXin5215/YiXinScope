@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
-use yixin_app::{GroupChildOrder, GroupOrderState, GroupProgress};
+use yixin_scope_app::{GroupChildOrder, GroupOrderState, GroupProgress};
 use yixin_core::{OrderId, OrderStatus};
 
 use crate::service::MultiAccountService;

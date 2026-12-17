@@ -8,19 +8,19 @@ use std::sync::Arc;
 use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand};
 use tracing_subscriber::EnvFilter;
-use yixin_app::{
+use yixin_scope_app::{
     AppConfig, AppPaths, BacktestRequest, DataService, OptimizeRequest, SessionRequest, StrategyRef,
 };
 use yixin_core::ParamValue;
 use yixin_data::InstrumentSpecs;
-use yixin_engine::{CompareOptions, ParamGrid};
-use yixin_mod_strategy_trading::{
+use yixin_scope_engine::{CompareOptions, ParamGrid};
+use yixin_scope_mod_strategy_trading::{
     BacktestService, EquivalenceRecord, OptimizationService, ReplayService, StrategyService,
 };
 
 #[derive(Debug, Parser)]
 #[command(
-    name = "yixin",
+    name = "yixin-scope",
     version,
     about = "YiXinScope · Rust 期货量化工具（数据/回测/优化/策略/回放）"
 )]
@@ -646,7 +646,7 @@ fn main() -> Result<()> {
             let bar_seconds = yixin_core::timeframe::period_minutes(&market.period)
                 .map(|m| m * 60)
                 .unwrap_or(86_400);
-            let report = yixin_engine::compare_trades(
+            let report = yixin_scope_engine::compare_trades(
                 &script_run.trades,
                 &native_run.trades,
                 CompareOptions {
@@ -688,8 +688,9 @@ fn main() -> Result<()> {
                 );
             }
             if !no_record {
-                let kind = yixin_mod_strategy_trading::native_kind(&native_ref).unwrap_or_default();
-                yixin_mod_strategy_trading::record(
+                let kind =
+                    yixin_scope_mod_strategy_trading::native_kind(&native_ref).unwrap_or_default();
+                yixin_scope_mod_strategy_trading::record(
                     &ctx.paths,
                     EquivalenceRecord {
                         native: kind.to_string(),
@@ -1001,9 +1002,9 @@ fn cmd_accounts(ctx: &Ctx, action: Option<AccountsCommand>) -> Result<()> {
         "断流判定: {}s → {} | 每账户行情队列: {}",
         cfg.multi_account.stale_quote_secs,
         match cfg.multi_account.stale_action() {
-            yixin_app::config::StaleAction::Alert => "仅告警",
-            yixin_app::config::StaleAction::BlockOpen => "禁止开仓",
-            yixin_app::config::StaleAction::Halt => "熔断会话",
+            yixin_scope_app::config::StaleAction::Alert => "仅告警",
+            yixin_scope_app::config::StaleAction::BlockOpen => "禁止开仓",
+            yixin_scope_app::config::StaleAction::Halt => "熔断会话",
         },
         cfg.multi_account.tick_queue,
     );
@@ -1384,8 +1385,8 @@ fn print_json<T: serde::Serialize>(value: &T) -> Result<()> {
 }
 
 /// 一行成交摘要：把不一致的双方并排说清楚（时间/合约/方向/开平/数量/价格）。
-fn describe_mismatch(m: &yixin_engine::Mismatch) -> String {
-    fn leg(tag: &str, l: &yixin_engine::TradeLeg) -> String {
+fn describe_mismatch(m: &yixin_scope_engine::Mismatch) -> String {
+    fn leg(tag: &str, l: &yixin_scope_engine::TradeLeg) -> String {
         format!(
             "{tag} {} {} {} {} {} 手 @{:.0}t",
             l.ts.format("%Y-%m-%d %H:%M:%S"),

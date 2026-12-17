@@ -3,9 +3,9 @@
 #![cfg(feature = "strategy")]
 
 use tauri::State;
-use yixin_app::{SessionRequest, StrategyInstanceSpec};
-use yixin_engine::StrategyInstanceView;
-use yixin_mod_strategy_trading::{load_instance_specs, save_instance_specs, TradingService};
+use yixin_scope_app::{SessionRequest, StrategyInstanceSpec};
+use yixin_scope_engine::StrategyInstanceView;
+use yixin_scope_mod_strategy_trading::{load_instance_specs, save_instance_specs, TradingService};
 
 use crate::state::{err, AppState};
 
@@ -60,8 +60,8 @@ pub(crate) fn strategy_instance_add(
     spec: StrategyInstanceSpec,
     account: Option<String>,
 ) -> Result<StrategyInstanceView, String> {
-    // 转换护栏：原生策略未通过 `yixin compare` 等价性对比前不得上线。
-    yixin_mod_strategy_trading::ensure_allowed(&state.paths, &spec.strategy).map_err(err)?;
+    // 转换护栏：原生策略未通过 `yixin-scope compare` 等价性对比前不得上线。
+    yixin_scope_mod_strategy_trading::ensure_allowed(&state.paths, &spec.strategy).map_err(err)?;
     let instrument = spec.instruments.first().cloned().unwrap_or_default();
     let strategy = state
         .registry
@@ -89,7 +89,7 @@ pub(crate) fn strategy_instance_add_source(
 ) -> Result<StrategyInstanceView, String> {
     // 单合约口径：合约由实例清单决定，编译时强制注入脚本参数，不用源码里的默认合约。
     let instrument = spec.instruments.first().cloned().unwrap_or_default();
-    let strategy = yixin_mod_strategy_trading::compile_inline(
+    let strategy = yixin_scope_mod_strategy_trading::compile_inline(
         &spec.strategy,
         &source,
         &instrument,
@@ -256,7 +256,7 @@ pub(crate) fn strategy_template_apply(
     if !input.factor.is_finite() || input.factor <= 0.0 {
         return Err("缩放系数必须是大于 0 的有限数字".into());
     }
-    yixin_mod_strategy_trading::ensure_allowed(&state.paths, &input.spec.strategy).map_err(err)?;
+    yixin_scope_mod_strategy_trading::ensure_allowed(&state.paths, &input.spec.strategy).map_err(err)?;
     if input.spec.instruments.is_empty() {
         return Err("模板至少需要一个合约".into());
     }

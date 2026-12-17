@@ -4,7 +4,7 @@
 //! 壳层只负责解析不可信的字符串输入再调用。规则本体在
 //! [`yixin_core::InstrumentId::splits_close_offsets`]。
 
-use yixin_app::error::{AppError, AppResult};
+use yixin_scope_app::error::{AppError, AppResult};
 use yixin_core::{Offset, Position};
 
 /// 按持仓与口径生成平仓腿（手数 + 开平标志）。

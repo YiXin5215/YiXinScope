@@ -22,7 +22,7 @@ use yixin_core::{Order, OrderStatus};
 use crate::journal::{
     append_jsonl, format_ticks, jsonl_day_path, jsonl_days, read_jsonl, write_csv_atomic,
 };
-use yixin_app::error::AppResult;
+use yixin_scope_app::error::AppResult;
 
 /// 一行委托流水。
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]

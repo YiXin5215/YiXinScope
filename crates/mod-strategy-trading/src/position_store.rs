@@ -6,7 +6,7 @@ use chrono::{NaiveDate, NaiveDateTime};
 use serde::{Deserialize, Serialize};
 use yixin_core::{Account, Position};
 
-use yixin_app::error::{AppError, AppResult};
+use yixin_scope_app::error::{AppError, AppResult};
 
 /// 一次落盘的持仓快照。
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]

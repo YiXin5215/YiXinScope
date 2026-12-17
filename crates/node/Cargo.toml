@@ -1,5 +1,5 @@
 [package]
-name = "yixin-node"
+name = "yixin-scope-node"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,16 +8,16 @@ license.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "yixin-node"
+name = "yixin-scope-node"
 path = "src/main.rs"
 
 [dependencies]
-yixin-app = { workspace = true }
+yixin-scope-app = { workspace = true }
 yixin-core = { workspace = true }
 yixin-data = { workspace = true }
-yixin-gateway-ctp = { workspace = true }
-yixin-tls = { workspace = true }
-yixin-wire = { workspace = true }
+yixin-scope-gateway-ctp = { workspace = true }
+yixin-scope-tls = { workspace = true }
+yixin-scope-wire = { workspace = true }
 
 anyhow = { workspace = true }
 chrono = { workspace = true }
@@ -29,9 +29,9 @@ tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 
 [features]
-# 启用 CTP：`cargo build --release -p yixin-node --features ctp`
+# 启用 CTP：`cargo build --release -p yixin-scope-node --features ctp`
 # （需要 MSVC/C++ 工具链与 CTP 库；不启用时节点能起但交易功能返回 FeatureDisabled）
-ctp = ["yixin-gateway-ctp/ctp"]
+ctp = ["yixin-scope-gateway-ctp/ctp"]
 
 [lints]
 workspace = true

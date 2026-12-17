@@ -9,11 +9,11 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use crossbeam_channel::{Receiver, RecvTimeoutError};
-use yixin_app::error::AppResult;
+use yixin_scope_app::error::AppResult;
 use yixin_core::{AccountId, Bar, InstrumentId, Tick, Timeframe, TradingCalendar};
 use yixin_data::{BarStore, InstrumentSpecs};
-use yixin_engine::LiveSnapshot;
-use yixin_mod_strategy_trading::{
+use yixin_scope_engine::LiveSnapshot;
+use yixin_scope_mod_strategy_trading::{
     SessionEvents, SessionSlot, TradingMode, TradingService, spawn_replay, stop_and_wait,
 };
 
@@ -96,7 +96,7 @@ impl AccountSession {
             let guard = slot.lock().unwrap_or_else(|e| e.into_inner());
             let service = guard
                 .as_ref()
-                .ok_or_else(|| yixin_app::error::AppError::Config("会话槽位为空".into()))?;
+                .ok_or_else(|| yixin_scope_app::error::AppError::Config("会话槽位为空".into()))?;
             (service.mode(), service.account_name().map(str::to_string))
         };
         Ok(Arc::new(AccountSession {
@@ -184,7 +184,7 @@ impl AccountSession {
         interval_ms: u64,
     ) -> AppResult<()> {
         if bars.is_empty() && ticks.is_empty() {
-            return Err(yixin_app::error::AppError::Config(
+            return Err(yixin_scope_app::error::AppError::Config(
                 "回放计划为空：没有可驱动的行情".into(),
             ));
         }
@@ -238,7 +238,7 @@ impl AccountSession {
                 let _ = stop_and_wait(&self.slot, &self.stop, Duration::from_secs(3));
                 self.set_state(AccountSessionState::Failed);
                 self.sink.error(self.account.as_ref(), &e);
-                Err(yixin_app::error::AppError::Config(e))
+                Err(yixin_scope_app::error::AppError::Config(e))
             }
         }
     }
@@ -333,8 +333,9 @@ impl AccountSession {
                 }
                 if last_timer.elapsed() >= Duration::from_secs(1) {
                     // 没有 tick 时也要推进交易日/盯市，并同步柜台资金与持仓。
-                    let _ = service
-                        .on_event(yixin_core::Event::Timer(chrono::Local::now().naive_local()));
+                    let _ = service.on_event(yixin_core::Event::Timer(
+                        chrono::Local::now().naive_local(),
+                    ));
                     let _ = service.sync_gateway();
                     last_timer = Instant::now();
                     changed = true;
@@ -543,7 +544,7 @@ mod tests {
     use crate::sink::SessionSink;
     use std::sync::Mutex;
     use yixin_core::Price;
-    use yixin_engine::LiveConfig;
+    use yixin_scope_engine::LiveConfig;
 
     fn specs() -> Arc<InstrumentSpecs> {
         Arc::new(InstrumentSpecs::new())

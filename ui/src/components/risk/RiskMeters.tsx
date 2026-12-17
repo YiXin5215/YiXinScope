@@ -9,7 +9,7 @@ import type {
 import { Empty } from "../../ui";
 
 /**
- * 实时风险仪表：把 `yixin_risk::monitor` 的四条判据（保证金占用率 / 日内亏损 /
+ * 实时风险仪表：把 `yixin_scope_risk::monitor` 的四条判据（保证金占用率 / 日内亏损 /
  * 总名义敞口 / 品种集中度）画成「当前值 vs 阈值」对照条。
  *
  * 口径与后端保持一致：分子分母全部取引擎账本（`LiveSnapshot`），不换用柜台报送

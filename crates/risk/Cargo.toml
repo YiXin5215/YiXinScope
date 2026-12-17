@@ -1,5 +1,5 @@
 [package]
-name = "yixin-risk"
+name = "yixin-scope-risk"
 description = "事前风控：手数/持仓/频率/价格偏离/交易日时段/日内亏损熔断"
 version.workspace = true
 edition.workspace = true

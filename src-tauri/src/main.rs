@@ -7,9 +7,9 @@ use std::sync::Arc;
 
 use fs4::fs_std::FileExt;
 use tauri::Manager;
-use yixin_app::modules::StrategyFactoryRegistry;
-use yixin_app::AppPaths;
-use yixinscope::AppState;
+use yixin_scope_app::modules::StrategyFactoryRegistry;
+use yixin_scope_app::AppPaths;
+use yixin_scope_desktop::AppState;
 
 fn main() {
     // 单实例互斥必须早于读配置、连柜台：两个实例会同时写 data/ 并各登一份账户。
@@ -19,18 +19,18 @@ fn main() {
     };
 
     let mut registry = StrategyFactoryRegistry::new();
-    registry.install(yixin_mod_strategy_trading::StrategyTradingModule);
+    registry.install(yixin_scope_mod_strategy_trading::StrategyTradingModule);
     let state = AppState::new(Arc::new(registry));
-    yixinscope::init(&state);
+    yixin_scope_desktop::init(&state);
 
     tauri::Builder::default()
         .manage(state)
         .setup(|app| {
             let state = app.state::<AppState>();
-            yixinscope::setup(app.handle(), &state);
+            yixin_scope_desktop::setup(app.handle(), &state);
             Ok(())
         })
-        .invoke_handler(yixinscope::handler())
+        .invoke_handler(yixin_scope_desktop::handler())
         .run(tauri::generate_context!())
         .expect("Tauri 启动失败");
 }

@@ -254,6 +254,8 @@ mod tests {
             commission: Money::ZERO,
             realized_pnl: Money::ZERO,
             combo: None,
+            account: String::new(),
+            order_ref: String::new(),
         }
     }
 

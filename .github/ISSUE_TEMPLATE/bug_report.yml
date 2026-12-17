@@ -56,8 +56,8 @@ body:
       label: 复现步骤
       description: 请给出具体命令与参数。**不要**粘贴真实账户、密码或受限行情数据。
       placeholder: |
-        1. cargo run -p yixin-app --bin yixin -- synth --instrument rb --bars 500
-        2. cargo run -p yixin-app --bin yixin -- backtest --instrument rb --strategy sma --fast 5 --slow 20
+        1. cargo run -p yixin-scope-cli --bin yixin-scope -- synth --instrument rb --bars 500
+        2. cargo run -p yixin-scope-cli --bin yixin-scope -- backtest --instrument rb --strategy sma --fast 5 --slow 20
         3. ...
     validations:
       required: true

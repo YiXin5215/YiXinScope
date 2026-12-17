@@ -1,6 +1,6 @@
 //! 合规日志：把「监测 + 拦截」事件独立落盘成 JSONL。
 //!
-//! 与 `logs/yixinscope.log.*` 的分工：
+//! 与 `logs/yixin-scope.log.*` 的分工：
 //! - 运行日志（tracing）给**人**看：排障、追上下文；
 //! - 合规日志给**监管/柜台**看：字段固定、一行一事件，可直接 grep、导 CSV
 //!   或整包作为「拦截日志」附件；报告里"提供拦截日志和代码走查"即指向它。
@@ -16,7 +16,7 @@ use ts_rs::TS;
 
 use crate::journal::{append_jsonl, jsonl_day_path, jsonl_days, read_jsonl};
 use crate::order_journal::JournalArchive;
-use yixin_app::error::AppResult;
+use yixin_scope_app::error::AppResult;
 
 /// 合规事件类型。`risk_*` 为本地风控，`order_*` 为柜台回报。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]

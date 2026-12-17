@@ -1,6 +1,6 @@
 //! 脚本 → 原生转换护栏：记录每次等价性对比的通过结果（M4-3）。
 //!
-//! 规则：原生实现必须在 `yixin compare` 中与参考脚本成交对齐后才允许进入
+//! 规则：原生实现必须在 `yixin-scope compare` 中与参考脚本成交对齐后才允许进入
 //! 实盘策略清单。对比通过时把「原生标识 / 参考脚本 / 通过时间 / 对齐笔数」
 //! 写进 `config/equivalence.json`；添加或恢复原生策略实例时以此为准。
 //!
@@ -10,8 +10,8 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
-use yixin_app::error::{AppError, AppResult};
-use yixin_app::paths::AppPaths;
+use yixin_scope_app::error::{AppError, AppResult};
+use yixin_scope_app::paths::AppPaths;
 
 /// 记录文件名（位于 `config/` 下）。
 pub const EQUIVALENCE_FILE: &str = "equivalence.json";
@@ -34,11 +34,11 @@ pub struct EquivalenceRecord {
 }
 
 /// 原生策略标识：脚本策略返回 `None`（脚本不受此护栏约束）。
-pub fn native_kind(strategy: &yixin_app::dto::StrategyRef) -> Option<&'static str> {
+pub fn native_kind(strategy: &yixin_scope_app::dto::StrategyRef) -> Option<&'static str> {
     match strategy {
-        yixin_app::dto::StrategyRef::SmaCross { .. } => Some("sma_cross"),
-        yixin_app::dto::StrategyRef::Breakout { .. } => Some("breakout"),
-        yixin_app::dto::StrategyRef::Script { .. } => None,
+        yixin_scope_app::dto::StrategyRef::SmaCross { .. } => Some("sma_cross"),
+        yixin_scope_app::dto::StrategyRef::Breakout { .. } => Some("breakout"),
+        yixin_scope_app::dto::StrategyRef::Script { .. } => None,
     }
 }
 
@@ -76,7 +76,10 @@ pub fn record(paths: &AppPaths, record: EquivalenceRecord) -> AppResult<()> {
 }
 
 /// 护栏校验：原生策略未通过等价性对比时给出可执行的错误提示。
-pub fn ensure_allowed(paths: &AppPaths, strategy: &yixin_app::dto::StrategyRef) -> AppResult<()> {
+pub fn ensure_allowed(
+    paths: &AppPaths,
+    strategy: &yixin_scope_app::dto::StrategyRef,
+) -> AppResult<()> {
     let Some(native) = native_kind(strategy) else {
         return Ok(());
     };
@@ -85,7 +88,7 @@ pub fn ensure_allowed(paths: &AppPaths, strategy: &yixin_app::dto::StrategyRef) 
     }
     Err(AppError::Invalid(format!(
         "原生策略 {native} 尚未通过等价性对比，禁止进入实盘：先运行 \
-         `yixin compare --script <参考脚本> --native {native}`，通过后会自动写入 {}",
+         `yixin-scope compare --script <参考脚本> --native {native}`，通过后会自动写入 {}",
         Path::new(EQUIVALENCE_FILE).display()
     )))
 }
@@ -93,7 +96,7 @@ pub fn ensure_allowed(paths: &AppPaths, strategy: &yixin_app::dto::StrategyRef) 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use yixin_app::dto::StrategyRef;
+    use yixin_scope_app::dto::StrategyRef;
 
     fn record_for(native: &str) -> EquivalenceRecord {
         EquivalenceRecord {

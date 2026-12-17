@@ -10,10 +10,10 @@ use std::thread;
 use std::time::Duration;
 
 use yixin_core::{Direction, InstrumentId, Offset, OrderRequest, Price};
-use yixin_gateway_ctp::{TdGatewayApi, TdSnapshot};
-use yixin_mod_multi_account::{NodeEndpoint, RemoteGateway};
-use yixin_wire::frame::{read_frame, write_frame};
-use yixin_wire::protocol::{
+use yixin_scope_gateway_ctp::{TdGatewayApi, TdSnapshot};
+use yixin_scope_mod_multi_account::{NodeEndpoint, RemoteGateway};
+use yixin_scope_wire::frame::{read_frame, write_frame};
+use yixin_scope_wire::protocol::{
     AccountInfo, Hello, PROTOCOL_VERSION, Push, Request, Response, Role, Welcome,
 };
 

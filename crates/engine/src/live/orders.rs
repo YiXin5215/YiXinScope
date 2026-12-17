@@ -101,9 +101,9 @@ impl LiveEngine {
             return;
         };
         match reason {
-            Some(reason) => risk.halt_with(yixin_risk::HaltSource::MarketData, reason),
+            Some(reason) => risk.halt_with(yixin_scope_risk::HaltSource::MarketData, reason),
             None => {
-                risk.resume(yixin_risk::HaltSource::MarketData);
+                risk.resume(yixin_scope_risk::HaltSource::MarketData);
             }
         }
     }
@@ -115,7 +115,7 @@ impl LiveEngine {
     pub fn emergency_stop(&mut self, reason: impl Into<String>) -> (usize, usize) {
         let reason = reason.into();
         if let Some(risk) = self.risk.as_mut() {
-            risk.halt_with(yixin_risk::HaltSource::Manual, reason.clone());
+            risk.halt_with(yixin_scope_risk::HaltSource::Manual, reason.clone());
         }
         // 急停后算法单不得自动补砸：统一挂起，等人工恢复。
         self.halt_all_algos("人工急停");
@@ -127,7 +127,7 @@ impl LiveEngine {
     pub fn resume_manual_halt(&mut self) -> bool {
         self.risk
             .as_mut()
-            .is_some_and(|r| r.resume(yixin_risk::HaltSource::Manual))
+            .is_some_and(|r| r.resume(yixin_scope_risk::HaltSource::Manual))
     }
 
     /// 撤掉所有活动委托；本地状态只在网关确认撤销后置为 Canceled。

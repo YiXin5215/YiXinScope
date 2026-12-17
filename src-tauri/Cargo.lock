@@ -5313,28 +5313,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "yixin-app"
-version = "0.1.0-alpha.1"
-dependencies = [
- "chrono",
- "crossbeam-channel",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "toml 1.2.1+spec-1.1.0",
- "tracing",
- "ts-rs",
- "ureq",
- "yixin-core",
- "yixin-data",
- "yixin-engine",
- "yixin-risk",
- "yixin-strategy",
-]
-
-[[package]]
 name = "yixin-core"
-version = "0.1.0-alpha.1"
+version = "0.1.0"
 dependencies = [
  "chrono",
  "serde",
@@ -5344,7 +5324,7 @@ dependencies = [
 
 [[package]]
 name = "yixin-data"
-version = "0.1.0-alpha.1"
+version = "0.1.0"
 dependencies = [
  "arrow",
  "chrono",
@@ -5360,6 +5340,62 @@ dependencies = [
 
 [[package]]
 name = "yixin-engine"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "serde",
+ "thiserror 2.0.21",
+ "ts-rs",
+ "yixin-core",
+ "yixin-strategy",
+]
+
+[[package]]
+name = "yixin-scope-app"
+version = "0.1.0-alpha.1"
+dependencies = [
+ "chrono",
+ "crossbeam-channel",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "toml 1.2.1+spec-1.1.0",
+ "tracing",
+ "ts-rs",
+ "ureq",
+ "yixin-core",
+ "yixin-data",
+ "yixin-scope-engine",
+ "yixin-scope-risk",
+ "yixin-strategy",
+]
+
+[[package]]
+name = "yixin-scope-desktop"
+version = "0.1.0-alpha.1"
+dependencies = [
+ "chrono",
+ "crossbeam-channel",
+ "fs4",
+ "serde",
+ "tauri",
+ "tauri-build",
+ "tracing",
+ "tracing-appender",
+ "tracing-subscriber",
+ "ts-rs",
+ "yixin-core",
+ "yixin-data",
+ "yixin-scope-app",
+ "yixin-scope-engine",
+ "yixin-scope-gateway-ctp",
+ "yixin-scope-mod-multi-account",
+ "yixin-scope-mod-strategy-trading",
+ "yixin-scope-risk",
+]
+
+[[package]]
+name = "yixin-scope-engine"
 version = "0.1.0-alpha.1"
 dependencies = [
  "chrono",
@@ -5370,12 +5406,13 @@ dependencies = [
  "tracing",
  "ts-rs",
  "yixin-core",
- "yixin-risk",
+ "yixin-engine",
+ "yixin-scope-risk",
  "yixin-strategy",
 ]
 
 [[package]]
-name = "yixin-gateway-ctp"
+name = "yixin-scope-gateway-ctp"
 version = "0.1.0-alpha.1"
 dependencies = [
  "cc",
@@ -5391,7 +5428,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "yixin-mod-multi-account"
+name = "yixin-scope-mod-multi-account"
 version = "0.1.0-alpha.1"
 dependencies = [
  "chrono",
@@ -5400,18 +5437,18 @@ dependencies = [
  "serde_json",
  "tracing",
  "ts-rs",
- "yixin-app",
  "yixin-core",
  "yixin-data",
- "yixin-engine",
- "yixin-gateway-ctp",
- "yixin-mod-strategy-trading",
- "yixin-tls",
- "yixin-wire",
+ "yixin-scope-app",
+ "yixin-scope-engine",
+ "yixin-scope-gateway-ctp",
+ "yixin-scope-mod-strategy-trading",
+ "yixin-scope-tls",
+ "yixin-scope-wire",
 ]
 
 [[package]]
-name = "yixin-mod-strategy-trading"
+name = "yixin-scope-mod-strategy-trading"
 version = "0.1.0-alpha.1"
 dependencies = [
  "chrono",
@@ -5421,17 +5458,17 @@ dependencies = [
  "sha2",
  "tracing",
  "ts-rs",
- "yixin-app",
  "yixin-core",
  "yixin-data",
- "yixin-engine",
- "yixin-gateway-ctp",
- "yixin-risk",
+ "yixin-scope-app",
+ "yixin-scope-engine",
+ "yixin-scope-gateway-ctp",
+ "yixin-scope-risk",
  "yixin-strategy",
 ]
 
 [[package]]
-name = "yixin-risk"
+name = "yixin-scope-risk"
 version = "0.1.0-alpha.1"
 dependencies = [
  "chrono",
@@ -5442,19 +5479,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "yixin-strategy"
-version = "0.1.0-alpha.1"
-dependencies = [
- "chrono",
- "rhai",
- "serde",
- "thiserror 2.0.21",
- "tracing",
- "yixin-core",
-]
-
-[[package]]
-name = "yixin-tls"
+name = "yixin-scope-tls"
 version = "0.1.0"
 dependencies = [
  "anyhow",
@@ -5464,38 +5489,26 @@ dependencies = [
 ]
 
 [[package]]
-name = "yixin-wire"
+name = "yixin-scope-wire"
 version = "0.1.0-alpha.1"
 dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
  "yixin-core",
- "yixin-gateway-ctp",
+ "yixin-scope-gateway-ctp",
 ]
 
 [[package]]
-name = "yixinscope"
-version = "0.1.0-alpha.1"
+name = "yixin-strategy"
+version = "0.1.0"
 dependencies = [
  "chrono",
- "crossbeam-channel",
- "fs4",
+ "rhai",
  "serde",
- "tauri",
- "tauri-build",
+ "thiserror 2.0.21",
  "tracing",
- "tracing-appender",
- "tracing-subscriber",
- "ts-rs",
- "yixin-app",
  "yixin-core",
- "yixin-data",
- "yixin-engine",
- "yixin-gateway-ctp",
- "yixin-mod-multi-account",
- "yixin-mod-strategy-trading",
- "yixin-risk",
 ]
 
 [[package]]

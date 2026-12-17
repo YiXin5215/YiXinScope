@@ -1,14 +1,14 @@
 //! 群组下单命令：一带多提交、父单进度、整组撤单与全账户聚合视图。
 //!
 //! 壳层只做输入整形（元 → tick 整数、字符串 → 枚举）与状态读取；
-//! 分配、预检、软拒单与子单跟踪都在 `yixin_mod_multi_account` 内完成。
+//! 分配、预检、软拒单与子单跟踪都在 `yixin_scope_mod_multi_account` 内完成。
 
 use serde::Deserialize;
 use tauri::State;
-use yixin_app::GroupProgress;
+use yixin_scope_app::GroupProgress;
 use yixin_core::group::{AccountQty, AllocationPolicy, GroupOrderRequest};
 use yixin_core::{AccountId, Direction, InstrumentId, Offset, OrderType};
-use yixin_mod_multi_account::{
+use yixin_scope_mod_multi_account::{
     aggregate, exposure, flatten_all, AggregateSnapshot, GlobalFlattenReport, GlobalRiskLimits,
     GlobalRiskStatus, GroupCancelReport, GroupFanOut,
 };

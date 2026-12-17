@@ -5,8 +5,8 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use yixin_core::{Money, RuntimeCounters, TradingCalendar};
-use yixin_engine::{LiveConfig, StopRules};
-use yixin_risk::{MonitorLimits, RiskLimits};
+use yixin_scope_engine::{LiveConfig, StopRules};
+use yixin_scope_risk::{MonitorLimits, RiskLimits};
 
 use crate::error::{AppError, AppResult};
 use crate::paths::AppPaths;
@@ -50,7 +50,7 @@ pub struct AppConfig {
     pub notify: NotifyConfig,
     /// 组合预算组：组内实例共享保证金/名义敞口预算，超限停止开仓。
     #[serde(default)]
-    pub groups: Vec<yixin_risk::GroupBudget>,
+    pub groups: Vec<yixin_scope_risk::GroupBudget>,
     /// 实盘 K 线合成口径：`per_instrument`（默认，按合约与周期隔离）
     /// 或 `legacy`（多合约共用一个合成器，仅供线上回滚到旧行为）。
     #[serde(default = "default_bar_synthesis")]
@@ -438,8 +438,9 @@ pub fn live_config(
     bar_period: yixin_core::Timeframe,
     account: Option<&str>,
 ) -> LiveConfig {
-    let products = yixin_data::ProductInfos::load_or_default(paths.config_file("products.toml"))
-        .unwrap_or_default();
+    let products =
+        yixin_data::ProductInfos::load_or_default(paths.config_file("products.toml"))
+            .unwrap_or_default();
     let sectors = products
         .all()
         .filter(|p| !p.category.trim().is_empty())
@@ -572,7 +573,7 @@ pub enum StaleAction {
 
 /// 交易节点配置。
 ///
-/// 一个节点 = 一台机器 + 一个 `yixin-node` 进程 + 一条独立公网出口。
+/// 一个节点 = 一台机器 + 一个 `yixin-scope-node` 进程 + 一条独立公网出口。
 /// 主控按 `accounts[].node` 把账户归属到节点；未归属的账户仍在主控本机直连。
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
 #[serde(default, deny_unknown_fields)]

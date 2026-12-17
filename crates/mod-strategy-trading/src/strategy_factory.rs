@@ -4,11 +4,11 @@
 
 use std::collections::HashMap;
 
-use yixin_app::dto::StrategyRef;
-use yixin_app::error::{AppError, AppResult};
-use yixin_app::modules::{Module, StrategyFactory, StrategyFactoryRegistry};
-use yixin_app::paths::AppPaths;
-use yixin_app::strategy_params::{numeric, over_bool, over_i64, over_lots, param_usize};
+use yixin_scope_app::dto::StrategyRef;
+use yixin_scope_app::error::{AppError, AppResult};
+use yixin_scope_app::modules::{Module, StrategyFactory, StrategyFactoryRegistry};
+use yixin_scope_app::paths::AppPaths;
+use yixin_scope_app::strategy_params::{numeric, over_bool, over_i64, over_lots, param_usize};
 use yixin_core::ParamValue;
 use yixin_strategy::{
     BreakoutParams, BreakoutStrategy, PortfolioConfig, ScriptPortfolioStrategy, ScriptStrategy,

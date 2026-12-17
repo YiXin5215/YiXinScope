@@ -428,7 +428,7 @@ export default function SettingsPage() {
 
       <Card
         title="交易节点"
-        subtitle="一台机器跑一个 yixin-node，一个进程一条独立公网出口；账户在「行情源管理」里归属节点"
+        subtitle="一台机器跑一个 yixin-scope-node，一个进程一条独立公网出口；账户在「行情源管理」里归属节点"
         actions={
           <button className="ghost" onClick={addNode}>
             新增节点
@@ -437,7 +437,7 @@ export default function SettingsPage() {
       >
         <p className="muted small">
           改完保存后主控按新配置连节点；已在跑的会话需断开重连才切换。未归属节点的账户仍由主控本机直连柜台。
-          节点进程用同一份配置启动：<code className="mono">yixin-node --node-id &lt;id&gt;</code>。
+          节点进程用同一份配置启动：<code className="mono">yixin-scope-node --node-id &lt;id&gt;</code>。
         </p>
         {config.nodes.length === 0 ? (
           <Empty text="尚未配置交易节点" />

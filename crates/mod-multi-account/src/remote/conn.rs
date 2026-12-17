@@ -10,10 +10,10 @@
 use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::time::Duration;
 
-use yixin_gateway_ctp::{GatewayError, GatewayResult};
-use yixin_tls::Stream;
-use yixin_wire::frame::{FrameError, read_frame, write_frame};
-use yixin_wire::protocol::{
+use yixin_scope_gateway_ctp::{GatewayError, GatewayResult};
+use yixin_scope_tls::Stream;
+use yixin_scope_wire::frame::{FrameError, read_frame, write_frame};
+use yixin_scope_wire::protocol::{
     CLOCK_SKEW_NOTICE_MS, Hello, Key, MAX_CLOCK_SKEW_MS, PROTOCOL_VERSION, Push, Request, Response,
     Role, Welcome,
 };
@@ -53,7 +53,7 @@ impl Conn {
                 key: key.clone(),
                 token: endpoint.token.clone(),
                 client: format!("controller/{}", std::process::id()),
-                ts_ms: yixin_wire::now_ms(),
+                ts_ms: yixin_scope_wire::now_ms(),
             },
         )
         .map_err(wire_err)?;
@@ -111,7 +111,7 @@ fn wrap_tls(endpoint: &NodeEndpoint, tcp: TcpStream) -> GatewayResult<Stream> {
     let Some(dir) = endpoint.tls_dir.as_ref() else {
         return Ok(Stream::Plain(tcp));
     };
-    let files = yixin_tls::Paths::client(dir);
+    let files = yixin_scope_tls::Paths::client(dir);
     files.ensure_present().map_err(|e| {
         GatewayError::Node(format!("节点 {} 的控制通道证书不可用：{e}", endpoint.id))
     })?;

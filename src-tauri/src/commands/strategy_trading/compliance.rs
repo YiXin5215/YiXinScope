@@ -1,7 +1,7 @@
 //! 交易归档与合规日志（只读查询与导出）。
 
 use tauri::State;
-use yixin_mod_strategy_trading::journal_index as scan_journal_index;
+use yixin_scope_mod_strategy_trading::journal_index as scan_journal_index;
 
 use crate::state::{err, AppState};
 
@@ -39,7 +39,7 @@ fn tail<T>(mut items: Vec<T>, limit: Option<usize>) -> Vec<T> {
 #[tauri::command]
 pub(crate) fn journal_index(
     state: State<'_, AppState>,
-) -> Result<Vec<yixin_mod_strategy_trading::JournalArchive>, String> {
+) -> Result<Vec<yixin_scope_mod_strategy_trading::JournalArchive>, String> {
     scan_journal_index(&state.paths.orders_dir()).map_err(err)
 }
 
@@ -53,7 +53,7 @@ pub(crate) fn trade_journal(
 ) -> Result<Vec<yixin_core::Trade>, String> {
     let dir = account_dir_of(&state, &account)?;
     let day = parse_day(&day)?;
-    let trades = yixin_mod_strategy_trading::TradeJournal::read_day(&dir, day).map_err(err)?;
+    let trades = yixin_scope_mod_strategy_trading::TradeJournal::read_day(&dir, day).map_err(err)?;
     Ok(tail(trades, limit))
 }
 
@@ -64,10 +64,10 @@ pub(crate) fn order_journal(
     account: String,
     day: String,
     limit: Option<usize>,
-) -> Result<Vec<yixin_mod_strategy_trading::OrderEvent>, String> {
+) -> Result<Vec<yixin_scope_mod_strategy_trading::OrderEvent>, String> {
     let dir = account_dir_of(&state, &account)?.join("journal");
     let day = parse_day(&day)?;
-    let events = yixin_mod_strategy_trading::OrderJournal::read_day(&dir, day).map_err(err)?;
+    let events = yixin_scope_mod_strategy_trading::OrderJournal::read_day(&dir, day).map_err(err)?;
     Ok(tail(events, limit))
 }
 
@@ -81,7 +81,7 @@ pub(crate) fn trade_journal_export(
     let dir = account_dir_of(&state, &account)?;
     let day = parse_day(&day)?;
     let specs = state.specs();
-    let path = yixin_mod_strategy_trading::TradeJournal::export_day_csv(
+    let path = yixin_scope_mod_strategy_trading::TradeJournal::export_day_csv(
         &dir,
         day,
         account.trim(),
@@ -107,7 +107,7 @@ pub(crate) fn order_journal_export(
     let dir = account_dir_of(&state, &account)?.join("journal");
     let day = parse_day(&day)?;
     let specs = state.specs();
-    let path = yixin_mod_strategy_trading::OrderJournal::export_day_csv(
+    let path = yixin_scope_mod_strategy_trading::OrderJournal::export_day_csv(
         &dir,
         day,
         account.trim(),
@@ -146,8 +146,8 @@ fn check_compliance_account(account: &str) -> Result<(), String> {
 #[tauri::command]
 pub(crate) fn compliance_index(
     state: State<'_, AppState>,
-) -> Result<Vec<yixin_mod_strategy_trading::JournalArchive>, String> {
-    yixin_mod_strategy_trading::compliance::compliance_index(&compliance_root(&state)).map_err(err)
+) -> Result<Vec<yixin_scope_mod_strategy_trading::JournalArchive>, String> {
+    yixin_scope_mod_strategy_trading::compliance::compliance_index(&compliance_root(&state)).map_err(err)
 }
 
 /// 某账户某交易日的合规记录（时间正序，最多 `limit` 条）。
@@ -157,10 +157,10 @@ pub(crate) fn compliance_day(
     account: String,
     day: String,
     limit: Option<usize>,
-) -> Result<Vec<yixin_mod_strategy_trading::ComplianceEntry>, String> {
+) -> Result<Vec<yixin_scope_mod_strategy_trading::ComplianceEntry>, String> {
     check_compliance_account(&account)?;
     let day = parse_day(&day)?;
-    let entries = yixin_mod_strategy_trading::compliance::read_day(
+    let entries = yixin_scope_mod_strategy_trading::compliance::read_day(
         &compliance_root(&state),
         account.trim(),
         day,
@@ -178,7 +178,7 @@ pub(crate) fn compliance_export(
 ) -> Result<String, String> {
     check_compliance_account(&account)?;
     let day = parse_day(&day)?;
-    let path = yixin_mod_strategy_trading::compliance::export_csv(
+    let path = yixin_scope_mod_strategy_trading::compliance::export_csv(
         &compliance_root(&state),
         account.trim(),
         day,

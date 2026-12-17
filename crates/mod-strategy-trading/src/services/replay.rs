@@ -10,8 +10,8 @@
 use yixin_core::{Bar, Tick};
 
 use super::backtest::BacktestService;
-use yixin_app::dto::SessionRequest;
-use yixin_app::error::{AppError, AppResult};
+use yixin_scope_app::dto::SessionRequest;
+use yixin_scope_app::error::{AppError, AppResult};
 
 /// 回放节奏上限：再慢的流速也没有实际意义，避免线程长时间空转。
 const MAX_INTERVAL_MS: u64 = 10_000;
@@ -104,9 +104,9 @@ mod tests {
     use yixin_core::{InstrumentId, Price};
     use yixin_data::InstrumentSpecs;
 
-    use yixin_app::config::AppConfig;
-    use yixin_app::paths::AppPaths;
-    use yixin_app::services::DataService;
+    use yixin_scope_app::config::AppConfig;
+    use yixin_scope_app::paths::AppPaths;
+    use yixin_scope_app::services::DataService;
 
     fn minute_bar(id: &InstrumentId, minute: u32) -> Bar {
         let d = NaiveDate::from_ymd_opt(2026, 11, 24).unwrap();

@@ -6,7 +6,7 @@
 use std::sync::{Arc, RwLock};
 
 use yixin_core::AccountId;
-use yixin_engine::LiveSnapshot;
+use yixin_scope_engine::LiveSnapshot;
 
 use crate::dto::AccountSessionState;
 

@@ -96,8 +96,8 @@ enabled = false
 # 即这台机器的公网出口；配置后该账户的报单/撤单/回报都走节点代理。
 # node = "n1"
 
-# 交易节点：一台机器跑一个 yixin-node 进程，一个进程一条独立公网出口。
-# 主控与节点读同一份配置；节点进程用 `yixin-node --node-id n1` 启动。
+# 交易节点：一台机器跑一个 yixin-scope-node 进程，一个进程一条独立公网出口。
+# 主控与节点读同一份配置；节点进程用 `yixin-scope-node --node-id n1` 启动。
 # 未配置时全部账户仍在主控本机直连，行为与旧版本一致。
 # [[nodes]]
 # id = "n1"                        # 节点标识，账户按它归属
@@ -111,6 +111,6 @@ enabled = false
 # tls_dir = "config/tls"           # 证书目录，缺省即 <数据根>/config/tls
 #
 # 证书生成（只需一次，生成后把整个目录复制到每台机器）：
-#   yixin-node certs --root <数据根> --san 203.0.113.21
+#   yixin-scope-node certs --root <数据根> --san 203.0.113.21
 # 生成 ca.pem / server.pem / server-key.pem / client.pem / client-key.pem；
 # 节点用 server.*，主控用 client.*，两边都靠 ca.pem 互认。

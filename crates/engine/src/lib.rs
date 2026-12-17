@@ -5,23 +5,19 @@
 //! 2. 盈亏/手续费/保证金全部按 tick 整数与分整数计算；
 //! 3. 回测与实盘共用同一套账户、风控、策略接口。
 
-pub mod account_book;
-pub mod algos;
 pub mod backtest;
 pub mod compare;
 pub mod config;
-pub mod errors;
 pub mod live;
-pub mod matcher;
 pub mod metrics;
 pub mod monte_carlo;
 pub mod optimize;
 pub mod report;
 pub mod sim;
-pub mod specs;
 pub mod stats;
 pub mod stop;
 
+pub use yixin_engine::{account_book, algos, errors, matcher, specs};
 pub use account_book::AccountBook;
 pub use algos::{
     ActiveAlgo, AlgoBook, AlgoKind, AlgoRequest, AlgoSnapshot, AlgoStatus, AlgoView, next_twap_at,

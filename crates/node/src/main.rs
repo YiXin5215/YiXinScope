@@ -1,4 +1,4 @@
-//! `yixin-node`：一台机器一个进程，独占一条公网出口。
+//! `yixin-scope-node`：一台机器一个进程，独占一条公网出口。
 //!
 //! 只做柜台代理——登录、报单、撤单、回报转发、行情订阅；策略、风控、
 //! 账本留在主控。这样多机部署时每台机器有自己的出口 IP，柜台与监管看到的是
@@ -7,9 +7,9 @@
 //! 用法：
 //!
 //! ```text
-//! yixin-node --node-id n1            # 用自动发现的数据根
-//! yixin-node --node-id n1 --root D:\YiXinScope
-//! yixin-node certs --root D:\YiXinScope --san 203.0.113.7   # 生成控制通道证书
+//! yixin-scope-node --node-id n1            # 用自动发现的数据根
+//! yixin-scope-node --node-id n1 --root D:\YiXinScope
+//! yixin-scope-node certs --root D:\YiXinScope --san 203.0.113.7   # 生成控制通道证书
 //! ```
 
 mod account;
@@ -21,16 +21,16 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use clap::{Parser, Subcommand};
-use yixin_app::AppPaths;
-use yixin_app::config::AppConfig;
-use yixin_app::load_calendar;
+use yixin_scope_app::AppPaths;
+use yixin_scope_app::config::AppConfig;
+use yixin_scope_app::load_calendar;
 use yixin_core::SpecSource;
 use yixin_data::InstrumentSpecs;
 
 use crate::server::NodeServer;
 
 #[derive(Parser, Debug)]
-#[command(name = "yixin-node", about = "易信交易节点：在本机代理柜台连接")]
+#[command(name = "yixin-scope-node", about = "易信交易节点：在本机代理柜台连接")]
 struct Args {
     #[command(subcommand)]
     command: Option<Command>,
@@ -46,7 +46,7 @@ struct Args {
 enum Command {
     /// 生成控制通道的自签证书（CA + 节点证书 + 主控证书）。
     Certs {
-        /// 额外写进节点证书 SAN 的名字或 IP（可重复）；回环与 `yixin-node` 默认已有。
+        /// 额外写进节点证书 SAN 的名字或 IP（可重复）；回环与 `yixin-scope-node` 默认已有。
         #[arg(long = "san")]
         sans: Vec<String>,
     },
@@ -104,21 +104,21 @@ fn main() -> anyhow::Result<()> {
 /// 顺手覆盖只会让在跑的连接在下一次重连时集体握手失败。
 fn gen_certs(paths: &AppPaths, sans: &[String]) -> anyhow::Result<()> {
     let dir = paths.tls_dir();
-    let ca = dir.join(yixin_tls::CA_PEM);
+    let ca = dir.join(yixin_scope_tls::CA_PEM);
     if ca.exists() {
         anyhow::bail!(
             "{} 已存在；要换一套证书请先手动删除该目录（所有节点与主控需同步更换）",
             ca.display()
         );
     }
-    yixin_tls::generate(&dir, sans)?;
+    yixin_scope_tls::generate(&dir, sans)?;
     println!("证书目录：{}", dir.display());
     for name in [
-        yixin_tls::CA_PEM,
-        yixin_tls::SERVER_PEM,
-        yixin_tls::SERVER_KEY_PEM,
-        yixin_tls::CLIENT_PEM,
-        yixin_tls::CLIENT_KEY_PEM,
+        yixin_scope_tls::CA_PEM,
+        yixin_scope_tls::SERVER_PEM,
+        yixin_scope_tls::SERVER_KEY_PEM,
+        yixin_scope_tls::CLIENT_PEM,
+        yixin_scope_tls::CLIENT_KEY_PEM,
     ] {
         println!("  {name}");
     }
@@ -130,7 +130,7 @@ fn gen_certs(paths: &AppPaths, sans: &[String]) -> anyhow::Result<()> {
 fn init_tracing() {
     use tracing_subscriber::EnvFilter;
     let filter = EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| EnvFilter::new("yixin_node=info,yixin_gateway_ctp=info"));
+        .unwrap_or_else(|_| EnvFilter::new("yixin_scope_node=info,yixin_scope_gateway_ctp=info"));
     let _ = tracing_subscriber::fmt()
         .with_env_filter(filter)
         .with_target(false)

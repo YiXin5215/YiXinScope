@@ -2,8 +2,8 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "YiXinScope",
   "version": "0.1.0-alpha.1",
-  "identifier": "com.yixinscope.strategy",
-  "mainBinaryName": "yixinscope-strategy",
+  "identifier": "com.yixin.scope",
+  "mainBinaryName": "yixin-scope-desktop",
   "build": {
     "beforeDevCommand": "npm --prefix ui run dev",
     "devUrl": "http://localhost:5173",

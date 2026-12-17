@@ -8,8 +8,8 @@
 
 use tauri::{AppHandle, Emitter};
 use yixin_core::AccountId;
-use yixin_engine::LiveSnapshot;
-use yixin_mod_multi_account::{AccountSessionState, SessionSink};
+use yixin_scope_engine::LiveSnapshot;
+use yixin_scope_mod_multi_account::{AccountSessionState, SessionSink};
 
 /// 单个账户的快照事件。
 #[derive(Debug, Clone, serde::Serialize, ts_rs::TS)]

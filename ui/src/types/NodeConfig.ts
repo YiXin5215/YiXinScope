@@ -3,7 +3,7 @@
 /**
  * 交易节点配置。
  *
- * 一个节点 = 一台机器 + 一个 `yixin-node` 进程 + 一条独立公网出口。
+ * 一个节点 = 一台机器 + 一个 `yixin-scope-node` 进程 + 一条独立公网出口。
  * 主控按 `accounts[].node` 把账户归属到节点；未归属的账户仍在主控本机直连。
  */
 export type NodeConfig = { 

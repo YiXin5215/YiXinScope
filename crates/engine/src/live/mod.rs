@@ -19,7 +19,7 @@ use yixin_core::{
     OrderRouter, OrderStatus, OrderType, OrderUpdate, Position, Price, Side, SpecSource, Tick,
     Timeframe, Trade, TradingCalendar, black76_greeks, implied_volatility, years_to_expiry,
 };
-use yixin_risk::{
+use yixin_scope_risk::{
     MonitorInput, MonitorLimits, RiskAlert, RiskContext, RiskEngine, RiskLimits, RiskMonitor,
     RiskStats,
 };
@@ -65,7 +65,7 @@ pub struct LiveConfig {
     /// 品种 → 板块映射（来自 `config/products.toml`）；用于板块集中度告警。
     pub sectors: HashMap<String, String>,
     /// 组合预算组：组内实例共享保证金/名义敞口预算，超限停止开仓。
-    pub groups: Vec<yixin_risk::GroupBudget>,
+    pub groups: Vec<yixin_scope_risk::GroupBudget>,
     /// 运行指标计数器；`None` 表示不采集（CLI/测试）。
     pub counters: Option<Arc<yixin_core::RuntimeCounters>>,
     /// 本会话驱动策略的 K 线周期（来自 `SessionRequest.period`）。
@@ -489,14 +489,14 @@ mod tests {
             .unwrap();
         let account = vec![RiskAlert {
             ts: base + chrono::Duration::seconds(5),
-            level: yixin_risk::AlertLevel::Warning,
-            code: yixin_risk::AlertCode::MarginUsageWarning,
+            level: yixin_scope_risk::AlertLevel::Warning,
+            code: yixin_scope_risk::AlertCode::MarginUsageWarning,
             message: "保证金占用预警".into(),
         }];
         let count = vec![RiskAlert {
             ts: base,
-            level: yixin_risk::AlertLevel::Warning,
-            code: yixin_risk::AlertCode::OrderCountWarning,
+            level: yixin_scope_risk::AlertLevel::Warning,
+            code: yixin_scope_risk::AlertCode::OrderCountWarning,
             message: "报单笔数预警".into(),
         }];
         let merged = merge_alerts(&account, &count);
@@ -703,7 +703,7 @@ mod tests {
         assert!(
             snap.alerts
                 .iter()
-                .any(|a| a.code == yixin_risk::AlertCode::MarginUsageCritical)
+                .any(|a| a.code == yixin_scope_risk::AlertCode::MarginUsageCritical)
         );
         assert_eq!(sim.pending_count(), 0, "熔断后策略开仓单应被拒绝");
     }
@@ -1157,7 +1157,7 @@ mod tests {
     fn group_budget_halts_opening() {
         let sim = Arc::new(SimRouter::new(0));
         let cfg = LiveConfig {
-            groups: vec![yixin_risk::GroupBudget {
+            groups: vec![yixin_scope_risk::GroupBudget {
                 name: "黑色".into(),
                 instruments: vec!["SHFE.rb".into()],
                 // 预算极低：任何一手持仓都会越界。
@@ -1198,7 +1198,7 @@ mod tests {
         assert!(
             snap.alerts
                 .iter()
-                .any(|a| a.code == yixin_risk::AlertCode::GroupMarginHigh),
+                .any(|a| a.code == yixin_scope_risk::AlertCode::GroupMarginHigh),
             "应产生组级保证金告警"
         );
     }
@@ -1379,6 +1379,7 @@ mod tests {
             last_price: Some(Price(3000)),
             message: None,
             ts: bar(2, 3000, 3000, 3000, 3000).dt,
+            cancel_rejected: false,
         };
         engine.on_event(Event::OrderUpdate(update.clone())).unwrap();
         engine.on_event(Event::OrderUpdate(update)).unwrap();

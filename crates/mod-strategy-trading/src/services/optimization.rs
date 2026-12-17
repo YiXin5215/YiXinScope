@@ -1,14 +1,14 @@
 //! 参数优化：网格搜索、随机搜索与 walk-forward。
 
 use yixin_core::{Bar, Tick};
-use yixin_engine::{
+use yixin_scope_engine::{
     AxisSensitivity, BacktestResult, GaConfig, Metrics, OptResult, run_genetic, run_genetic_opt,
     run_grid, run_grid_opt, run_random, run_random_opt, sensitivity,
 };
 
 use super::backtest::BacktestService;
-use yixin_app::dto::{OptimizeRequest, OptimizeResponse};
-use yixin_app::error::{AppError, AppResult};
+use yixin_scope_app::dto::{OptimizeRequest, OptimizeResponse};
+use yixin_scope_app::error::{AppError, AppResult};
 
 /* ------------------------------ 参数优化 ------------------------------ */
 
@@ -90,10 +90,10 @@ impl OptimizationService {
                 let run = |params: &std::collections::HashMap<String, f64>| {
                     let is_res = svc
                         .run_slice(&base, params, in_sample)
-                        .map_err(|e| yixin_engine::EngineError::Internal(e.to_string()))?;
+                        .map_err(|e| yixin_scope_engine::EngineError::Internal(e.to_string()))?;
                     let oos_res = svc
                         .run_slice(&base, params, out_sample)
-                        .map_err(|e| yixin_engine::EngineError::Internal(e.to_string()))?;
+                        .map_err(|e| yixin_scope_engine::EngineError::Internal(e.to_string()))?;
                     Ok(OptResult {
                         params: params.clone(),
                         metrics: is_res.metrics,
@@ -129,10 +129,10 @@ impl OptimizationService {
                 let run = |params: &std::collections::HashMap<String, f64>| {
                     let is_res = svc
                         .run_slice_ticks(&base, params, in_sample)
-                        .map_err(|e| yixin_engine::EngineError::Internal(e.to_string()))?;
+                        .map_err(|e| yixin_scope_engine::EngineError::Internal(e.to_string()))?;
                     let oos_res = svc
                         .run_slice_ticks(&base, params, out_sample)
-                        .map_err(|e| yixin_engine::EngineError::Internal(e.to_string()))?;
+                        .map_err(|e| yixin_scope_engine::EngineError::Internal(e.to_string()))?;
                     Ok(OptResult {
                         params: params.clone(),
                         metrics: is_res.metrics,
@@ -150,7 +150,7 @@ impl OptimizationService {
                 let run = |params: &std::collections::HashMap<String, f64>| {
                     svc.run_slice(&base, params, &bars)
                         .map(|r| r.metrics)
-                        .map_err(|e| yixin_engine::EngineError::Internal(e.to_string()))
+                        .map_err(|e| yixin_scope_engine::EngineError::Internal(e.to_string()))
                 };
                 if m == "random" {
                     run_random(&req.grid, samples, seed, run)
@@ -164,7 +164,7 @@ impl OptimizationService {
                 let run = |params: &std::collections::HashMap<String, f64>| {
                     svc.run_slice_ticks(&base, params, &ticks)
                         .map(|r| r.metrics)
-                        .map_err(|e| yixin_engine::EngineError::Internal(e.to_string()))
+                        .map_err(|e| yixin_scope_engine::EngineError::Internal(e.to_string()))
                 };
                 if m == "random" {
                     run_random(&req.grid, samples, seed, run)

@@ -4,20 +4,20 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
 use chrono::NaiveDateTime;
-use yixin_app::modules::StrategyFactoryRegistry;
-use yixin_app::{load_calendar, AppConfig, AppPaths, DataHub, MultiAccountConfig, SessionRequest};
+use yixin_scope_app::modules::StrategyFactoryRegistry;
+use yixin_scope_app::{load_calendar, AppConfig, AppPaths, DataHub, MultiAccountConfig, SessionRequest};
 use yixin_core::{AccountId, RuntimeCounters, TradingCalendar};
 use yixin_data::InstrumentSpecs;
-use yixin_engine::LiveConfig;
-use yixin_gateway_ctp::MdGateway;
-use yixin_mod_multi_account::{
+use yixin_scope_engine::LiveConfig;
+use yixin_scope_gateway_ctp::MdGateway;
+use yixin_scope_mod_multi_account::{
     AccountSession, GlobalRiskGuard, GlobalRiskLimits, GroupJournal, GroupTracker,
     MultiAccountService, NodeEndpoint, NodeRegistry, SharedMdHub, SinkCell, StalePolicy,
     node_md_factory,
 };
 #[cfg(feature = "strategy")]
-use yixin_mod_strategy_trading::StrategyService;
-use yixin_mod_strategy_trading::{BacktestService, TradingService};
+use yixin_scope_mod_strategy_trading::StrategyService;
+use yixin_scope_mod_strategy_trading::{BacktestService, TradingService};
 
 pub struct AppState {
     pub(crate) paths: AppPaths,
@@ -178,7 +178,7 @@ impl AppState {
         self.config.lock().map(|c| c.clone()).unwrap_or_default()
     }
 
-    pub(crate) fn data(&self) -> yixin_app::DataService {
+    pub(crate) fn data(&self) -> yixin_scope_app::DataService {
         self.hub.data()
     }
 
@@ -215,7 +215,7 @@ impl AppState {
         self.hub.apply_config(config);
     }
 
-    /// 会话启动的资金/滑点与驱动周期：映射逻辑在 `yixin_app::live_config`，壳层只传状态。
+    /// 会话启动的资金/滑点与驱动周期：映射逻辑在 `yixin_scope_app::live_config`，壳层只传状态。
     ///
     /// `account` 为会话归属账户名：账户配置了 `risk` 时覆盖全局风控阈值。
     pub(crate) fn live_config_session(
@@ -224,7 +224,7 @@ impl AppState {
         bar_period: yixin_core::Timeframe,
         account: Option<&str>,
     ) -> LiveConfig {
-        yixin_app::live_config(
+        yixin_scope_app::live_config(
             &self.config(),
             &self.paths,
             &self.calendar(),
@@ -252,9 +252,9 @@ impl AppState {
     /// 断流动作：配置字符串在解析期已校验，这里只做枚举映射。
     pub(crate) fn stale_policy(&self) -> StalePolicy {
         match self.multi_config().stale_action() {
-            yixin_app::config::StaleAction::Alert => StalePolicy::Alert,
-            yixin_app::config::StaleAction::BlockOpen => StalePolicy::BlockOpen,
-            yixin_app::config::StaleAction::Halt => StalePolicy::Halt,
+            yixin_scope_app::config::StaleAction::Alert => StalePolicy::Alert,
+            yixin_scope_app::config::StaleAction::BlockOpen => StalePolicy::BlockOpen,
+            yixin_scope_app::config::StaleAction::Halt => StalePolicy::Halt,
         }
     }
 

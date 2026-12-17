@@ -1,5 +1,5 @@
 [package]
-name = "yixin-cli"
+name = "yixin-scope-cli"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,15 +8,15 @@ license.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "yixin"
+name = "yixin-scope"
 path = "src/main.rs"
 
 [dependencies]
-yixin-app = { workspace = true }
+yixin-scope-app = { workspace = true }
 yixin-core = { workspace = true }
-yixin-mod-strategy-trading = { workspace = true }
+yixin-scope-mod-strategy-trading = { workspace = true }
 yixin-data = { workspace = true }
-yixin-engine = { workspace = true }
+yixin-scope-engine = { workspace = true }
 
 anyhow = { workspace = true }
 clap = { workspace = true }

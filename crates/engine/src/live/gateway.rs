@@ -81,10 +81,10 @@ impl LiveEngine {
         };
         match reason {
             Some(reason) => {
-                risk.halt_with(yixin_risk::HaltSource::External, reason);
+                risk.halt_with(yixin_scope_risk::HaltSource::External, reason);
             }
             None => {
-                risk.resume(yixin_risk::HaltSource::External);
+                risk.resume(yixin_scope_risk::HaltSource::External);
             }
         }
     }

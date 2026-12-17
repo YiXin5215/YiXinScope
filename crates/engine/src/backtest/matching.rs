@@ -376,6 +376,7 @@ impl BacktestEngine {
                     last_price: Some(price),
                     message: None,
                     ts,
+                    cancel_rejected: false,
                 };
                 let _ = self.strategy.on_order(&mut self.ctx, &update);
                 let _ = self.strategy.on_trade(&mut self.ctx, &trade);
