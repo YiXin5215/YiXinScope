@@ -16,11 +16,12 @@ use yixin_core::{
     Tick, Trade, TradingCalendar,
 };
 use yixin_data::InstrumentSpecs;
-use yixin_scope_engine::{
+use yixin_engine::{
     AlgoRequest, BatchCancelReport, CancelScope, LiveConfig, LiveEngine, LiveSnapshot, SimRouter,
     StopLevels, StrategyInstanceView, StrategySlot,
 };
-use yixin_scope_gateway_ctp::{CtpTdConfig, TdGateway, TdGatewayApi, TdInstrument, TdSnapshot};
+use yixin_gateway_ctp::{CtpTdConfig, TdGateway, TdInstrument, TdSnapshot};
+use yixin_scope_gateway_api::{TdGatewayApi, gateway_router};
 use yixin_strategy::Strategy;
 
 use crate::compliance::{ComplianceEntry, ComplianceJournal, ComplianceKind};
@@ -267,7 +268,7 @@ impl TradingService {
         let calendar = live.calendar.clone();
         let (gateway, events) = TdGateway::new(td_config, specs.clone(), calendar);
         let gateway: Arc<dyn TdGatewayApi> = Arc::new(gateway);
-        let router: Arc<dyn OrderRouter> = yixin_scope_gateway_ctp::gateway_router(gateway.clone());
+        let router: Arc<dyn OrderRouter> = gateway_router(gateway.clone());
         let mut engine = LiveEngine::empty(live, specs, router);
         guarded("initialize", || Ok(engine.initialize()?))?;
         Ok((
@@ -313,7 +314,7 @@ impl TradingService {
         let journal_dir = journal_dir_for(&order_ref_file, &account_name);
         live.conditional_file = Some(journal_dir.join("conditional.json"));
         live.algo_file = Some(journal_dir.join("algos.json"));
-        let router: Arc<dyn OrderRouter> = yixin_scope_gateway_ctp::gateway_router(gateway.clone());
+        let router: Arc<dyn OrderRouter> = gateway_router(gateway.clone());
         let mut engine = LiveEngine::empty(live, specs, router);
         guarded("initialize", || Ok(engine.initialize()?))?;
         Ok(TradingService {
@@ -567,7 +568,7 @@ impl TradingService {
     ///
     /// 同时按 [`QUERY_INTERVAL`] 周期主动查询柜台：柜台只在登录/成交时推送
     /// 资金/持仓，长时间不查询会让本地账本停留在旧数据（假在线）。
-    /// 若超过 [`yixin_scope_gateway_ctp::health::QUERY_STALE_SECS`] 没有查询成功
+    /// 若超过 [`yixin_gateway_ctp::health::QUERY_STALE_SECS`] 没有查询成功
     /// 回报，同样暂停开仓，直到查询恢复。
     pub fn sync_gateway(&self) -> AppResult<()> {
         let Some(gw) = &self.gateway else {
@@ -774,7 +775,7 @@ impl TradingService {
                 entries.push(ComplianceEntry {
                     ts: alert.ts,
                     // 重复指令单独归类，对应报告选测项「重复报单监测」。
-                    kind: if alert.code == yixin_scope_risk::AlertCode::DuplicateOrderWarning {
+                    kind: if alert.code == yixin_risk::AlertCode::DuplicateOrderWarning {
                         ComplianceKind::DuplicateOrder
                     } else {
                         ComplianceKind::RiskWarn
@@ -1073,6 +1074,7 @@ mod tests {
             day_start_equity: equity,
             trades: Vec::new(),
             last_reject: None,
+            last_reject_instrument: None,
             alerts: Vec::new(),
             risk_stats: Default::default(),
             equity_curve: Vec::new(),
@@ -1080,7 +1082,7 @@ mod tests {
             algos: Vec::new(),
             portfolio_greeks: Vec::new(),
             bar_period: "1m".into(),
-            costs: yixin_scope_engine::CostBreakdown {
+            costs: yixin_engine::CostBreakdown {
                 commission: Money::ZERO,
                 slippage: Money::ZERO,
                 realized: Money::ZERO,

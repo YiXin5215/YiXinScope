@@ -60,15 +60,15 @@ mod tests {
 
         // yixin-scope-risk（5）
         export_all! { cfg;
-            yixin_scope_risk::limits::RiskLimits,
-            yixin_scope_risk::monitor::AlertLevel,
-            yixin_scope_risk::monitor::AlertCode,
-            yixin_scope_risk::monitor::RiskAlert,
-            yixin_scope_risk::monitor::MonitorLimits,
-            yixin_scope_risk::monitor::GroupBudget,
-            yixin_scope_risk::stats::RiskStats,
-            yixin_scope_risk::stats::InstrumentStats,
-            yixin_scope_risk::PortfolioVar,
+            yixin_risk::limits::RiskLimits,
+            yixin_risk::monitor::AlertLevel,
+            yixin_risk::monitor::AlertCode,
+            yixin_risk::monitor::RiskAlert,
+            yixin_risk::monitor::MonitorLimits,
+            yixin_risk::monitor::GroupBudget,
+            yixin_risk::stats::RiskStats,
+            yixin_risk::stats::InstrumentStats,
+            yixin_risk::PortfolioVar,
         }
 
         // yixin-data（4）
@@ -81,36 +81,36 @@ mod tests {
 
         // yixin-scope-engine（15）
         export_all! { cfg;
-            yixin_scope_engine::EquityPoint,
-            yixin_scope_engine::DailyEquity,
-            yixin_scope_engine::LogEntry,
-            yixin_scope_engine::RiskRejectRecord,
-            yixin_scope_engine::BacktestResult,
-            yixin_scope_engine::Metrics,
-            yixin_scope_engine::MonthlyReturn,
-            yixin_scope_engine::InstrumentAttribution,
-            yixin_scope_engine::live::EquitySample,
-            yixin_scope_engine::ProductContribution,
-            yixin_scope_engine::CostBreakdown,
-            yixin_scope_engine::PositionStopView,
-            yixin_scope_engine::LiveSnapshot,
-            yixin_scope_engine::PortfolioGreeks,
-            yixin_scope_engine::StrategyInstanceView,
-            yixin_scope_engine::CancelScope,
-            yixin_scope_engine::BatchCancelReport,
-            yixin_scope_engine::StopLevels,
-            yixin_scope_engine::StopRules,
-            yixin_scope_engine::OptResult,
-            yixin_scope_engine::ParamGrid,
-            yixin_scope_engine::AxisSensitivity,
-            yixin_scope_engine::SensitivityPoint,
-            yixin_scope_engine::AlgoKind,
-            yixin_scope_engine::AlgoRequest,
-            yixin_scope_engine::AlgoView,
-            yixin_scope_engine::AlgoStatus,
-            yixin_scope_engine::BootstrapCI,
-            yixin_scope_engine::MonteCarloConfig,
-            yixin_scope_engine::MonteCarloStats,
+            yixin_engine::EquityPoint,
+            yixin_engine::DailyEquity,
+            yixin_engine::LogEntry,
+            yixin_engine::RiskRejectRecord,
+            yixin_engine::BacktestResult,
+            yixin_engine::Metrics,
+            yixin_engine::MonthlyReturn,
+            yixin_engine::InstrumentAttribution,
+            yixin_engine::live::EquitySample,
+            yixin_engine::ProductContribution,
+            yixin_engine::CostBreakdown,
+            yixin_engine::PositionStopView,
+            yixin_engine::LiveSnapshot,
+            yixin_engine::PortfolioGreeks,
+            yixin_engine::StrategyInstanceView,
+            yixin_engine::CancelScope,
+            yixin_engine::BatchCancelReport,
+            yixin_engine::StopLevels,
+            yixin_engine::StopRules,
+            yixin_engine::OptResult,
+            yixin_engine::ParamGrid,
+            yixin_engine::AxisSensitivity,
+            yixin_engine::SensitivityPoint,
+            yixin_engine::AlgoKind,
+            yixin_engine::AlgoRequest,
+            yixin_engine::AlgoView,
+            yixin_engine::AlgoStatus,
+            yixin_engine::BootstrapCI,
+            yixin_engine::MonteCarloConfig,
+            yixin_engine::MonteCarloStats,
         }
 
         // yixin-scope-app（21）
@@ -184,10 +184,10 @@ mod tests {
 
         // gateway-ctp（3）
         export_all! { cfg;
-            yixin_scope_gateway_ctp::GatewaySessionState,
-            yixin_scope_gateway_ctp::ConnEvent,
-            yixin_scope_gateway_ctp::GatewayHealth,
-            yixin_scope_gateway_ctp::TdSnapshot,
+            yixin_gateway_ctp::GatewaySessionState,
+            yixin_gateway_ctp::ConnEvent,
+            yixin_gateway_ctp::GatewayHealth,
+            yixin_gateway_ctp::TdSnapshot,
         }
 
         // src-tauri（15，commands 子模块私有但条目在 commands 根 re-export）

@@ -4,7 +4,7 @@
 
 use tauri::State;
 use yixin_scope_app::{SessionRequest, StrategyInstanceSpec};
-use yixin_scope_engine::StrategyInstanceView;
+use yixin_engine::StrategyInstanceView;
 use yixin_scope_mod_strategy_trading::{load_instance_specs, save_instance_specs, TradingService};
 
 use crate::state::{err, AppState};

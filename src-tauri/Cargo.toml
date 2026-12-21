@@ -31,14 +31,15 @@ tracing-appender = "0.2"
 # 单实例互斥：同一份数据目录只能由一个桌面端进程独占。
 fs4 = "0.12"
 
-yixin-core = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.1.0" }
-yixin-data = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.1.0" }
-yixin-scope-engine = { path = "../crates/engine" }
+yixin-core = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.3.0" }
+yixin-data = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.3.0" }
+yixin-gateway-ctp = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.3.0" }
+yixin-engine = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.3.0" }
 yixin-scope-app = { path = "../crates/app" }
+yixin-scope-gateway-api = { path = "../crates/gateway-api" }
 yixin-scope-mod-strategy-trading = { path = "../crates/mod-strategy-trading" }
 yixin-scope-mod-multi-account = { path = "../crates/mod-multi-account" }
-yixin-scope-risk = { path = "../crates/risk" }
-yixin-scope-gateway-ctp = { path = "../crates/gateway-ctp" }
+yixin-risk = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.3.0" }
 
 [features]
 # 由 `tauri dev` / `tauri build` 自动注入；本壳即策略端，默认带上 `strategy`
@@ -46,7 +47,7 @@ yixin-scope-gateway-ctp = { path = "../crates/gateway-ctp" }
 default = ["custom-protocol", "strategy"]
 custom-protocol = ["tauri/custom-protocol"]
 # 启用 CTP：`cargo build --features ctp`（需要 MSVC/C++ 工具链与 CTP 库）
-ctp = ["yixin-scope-gateway-ctp/ctp"]
+ctp = ["yixin-gateway-ctp/ctp"]
 # 策略端（YiXinScope）：策略源码、参数优化与策略实例管理
 strategy = []
 
@@ -63,3 +64,5 @@ yixin-core = { path = "../../YiXinShared/crates/core" }
 yixin-strategy = { path = "../../YiXinShared/crates/strategy" }
 yixin-data = { path = "../../YiXinShared/crates/data" }
 yixin-engine = { path = "../../YiXinShared/crates/engine" }
+yixin-gateway-ctp = { path = "../../YiXinShared/crates/gateway-ctp" }
+yixin-risk = { path = "../../YiXinShared/crates/risk" }

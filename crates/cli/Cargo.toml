@@ -16,7 +16,7 @@ yixin-scope-app = { workspace = true }
 yixin-core = { workspace = true }
 yixin-scope-mod-strategy-trading = { workspace = true }
 yixin-data = { workspace = true }
-yixin-scope-engine = { workspace = true }
+yixin-engine = { workspace = true }
 
 anyhow = { workspace = true }
 clap = { workspace = true }

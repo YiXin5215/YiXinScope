@@ -12,9 +12,10 @@ yixin-scope-app = { workspace = true }
 yixin-core = { workspace = true }
 yixin-data = { workspace = true }
 yixin-strategy = { workspace = true }
-yixin-scope-engine = { workspace = true }
-yixin-scope-risk = { workspace = true }
-yixin-scope-gateway-ctp = { workspace = true }
+yixin-engine = { workspace = true }
+yixin-risk = { workspace = true }
+yixin-scope-gateway-api = { workspace = true }
+yixin-gateway-ctp = { workspace = true }
 
 chrono = { workspace = true }
 serde = { workspace = true }

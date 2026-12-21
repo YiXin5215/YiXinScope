@@ -10,8 +10,8 @@ use yixin_scope_app::modules::StrategyFactoryRegistry;
 use yixin_scope_app::{
     load_calendar, AppConfig, AppPaths, DataHub, MultiAccountConfig, SessionRequest,
 };
-use yixin_scope_engine::LiveConfig;
-use yixin_scope_gateway_ctp::MdGateway;
+use yixin_engine::LiveConfig;
+use yixin_gateway_ctp::MdGateway;
 use yixin_scope_mod_multi_account::{
     node_md_factory, AccountSession, GlobalRiskGuard, GlobalRiskLimits, GroupJournal, GroupTracker,
     MultiAccountService, NodeEndpoint, NodeRegistry, SharedMdHub, SinkCell, StalePolicy,

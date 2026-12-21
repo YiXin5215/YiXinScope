@@ -13,7 +13,7 @@ use yixin_data::InstrumentSpecs;
 use yixin_scope_app::{
     AppConfig, AppPaths, BacktestRequest, DataService, OptimizeRequest, SessionRequest, StrategyRef,
 };
-use yixin_scope_engine::{CompareOptions, ParamGrid};
+use yixin_engine::{CompareOptions, ParamGrid};
 use yixin_scope_mod_strategy_trading::{
     BacktestService, EquivalenceRecord, OptimizationService, ReplayService, StrategyService,
 };
@@ -65,6 +65,9 @@ enum Command {
         /// 输出完整结果（逐 bar 权益 + 成交）。
         #[arg(long)]
         full: bool,
+        /// 输出机器可读 JSON（默认仅指标；与 --full 同用时输出完整结果），不附加人类可读行。
+        #[arg(long)]
+        json: bool,
         /// 同时导出 HTML 报告（可选自定义路径）。
         #[arg(long, num_args = 0..=1, default_missing_value = "")]
         report: Option<String>,
@@ -570,12 +573,21 @@ fn main() -> Result<()> {
             market,
             strategy,
             full,
+            json,
             report,
         } => {
             let req = market.to_request(&ctx.default_instrument(), strategy.to_ref()?)?;
             let svc = ctx.backtest();
             let result = svc.run(&req)?;
-            if full {
+            if json {
+                // 统一输出契约：{ schema_version, data }；data 为指标或完整结果。
+                let data = if full {
+                    serde_json::to_value(&result)?
+                } else {
+                    serde_json::to_value(&result.metrics)?
+                };
+                print_json(&serde_json::json!({ "schema_version": 1, "data": data }))?;
+            } else if full {
                 print_json(&result)?;
             } else {
                 print_json(&result.metrics)?;
@@ -646,7 +658,7 @@ fn main() -> Result<()> {
             let bar_seconds = yixin_core::timeframe::period_minutes(&market.period)
                 .map(|m| m * 60)
                 .unwrap_or(86_400);
-            let report = yixin_scope_engine::compare_trades(
+            let report = yixin_engine::compare_trades(
                 &script_run.trades,
                 &native_run.trades,
                 CompareOptions {
@@ -1385,8 +1397,8 @@ fn print_json<T: serde::Serialize>(value: &T) -> Result<()> {
 }
 
 /// 一行成交摘要：把不一致的双方并排说清楚（时间/合约/方向/开平/数量/价格）。
-fn describe_mismatch(m: &yixin_scope_engine::Mismatch) -> String {
-    fn leg(tag: &str, l: &yixin_scope_engine::TradeLeg) -> String {
+fn describe_mismatch(m: &yixin_engine::Mismatch) -> String {
+    fn leg(tag: &str, l: &yixin_engine::TradeLeg) -> String {
         format!(
             "{tag} {} {} {} {} {} 手 @{:.0}t",
             l.ts.format("%Y-%m-%d %H:%M:%S"),

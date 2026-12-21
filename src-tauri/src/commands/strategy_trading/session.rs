@@ -12,8 +12,8 @@ use std::time::Duration;
 use tauri::State;
 use yixin_core::AccountId;
 use yixin_scope_app::SessionRequest;
-use yixin_scope_engine::LiveSnapshot;
-use yixin_scope_gateway_ctp::CtpTdConfig;
+use yixin_engine::LiveSnapshot;
+use yixin_gateway_ctp::CtpTdConfig;
 use yixin_scope_mod_multi_account::{
     AccountSession, CtpSessionOptions, MdAttachConfig, MdGroupInfo, StopReport, TradingPoll,
     TradingSnapshot,
@@ -375,7 +375,7 @@ pub(crate) fn start_ctp_trading(
                 address = %endpoint.address,
                 "账户走远程节点代理"
             );
-            let gateway: Arc<dyn yixin_scope_gateway_ctp::TdGatewayApi> = gateway;
+            let gateway: Arc<dyn yixin_scope_gateway_api::TdGatewayApi> = gateway;
             let service = TradingService::remote(
                 live,
                 state.specs(),

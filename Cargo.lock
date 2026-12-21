@@ -2122,11 +2122,42 @@ name = "yixin-engine"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "rayon",
  "serde",
+ "serde_json",
  "thiserror",
+ "tracing",
  "ts-rs",
  "yixin-core",
+ "yixin-risk",
  "yixin-strategy",
+]
+
+[[package]]
+name = "yixin-gateway-ctp"
+version = "0.1.0"
+dependencies = [
+ "cc",
+ "chrono",
+ "crossbeam-channel",
+ "fs4",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tracing",
+ "ts-rs",
+ "yixin-core",
+]
+
+[[package]]
+name = "yixin-risk"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "serde",
+ "tracing",
+ "ts-rs",
+ "yixin-core",
 ]
 
 [[package]]
@@ -2145,8 +2176,8 @@ dependencies = [
  "ureq",
  "yixin-core",
  "yixin-data",
- "yixin-scope-engine",
- "yixin-scope-risk",
+ "yixin-engine",
+ "yixin-risk",
  "yixin-strategy",
 ]
 
@@ -2163,43 +2194,17 @@ dependencies = [
  "tracing-subscriber",
  "yixin-core",
  "yixin-data",
+ "yixin-engine",
  "yixin-scope-app",
- "yixin-scope-engine",
  "yixin-scope-mod-strategy-trading",
 ]
 
 [[package]]
-name = "yixin-scope-engine"
+name = "yixin-scope-gateway-api"
 version = "0.1.0-alpha.1"
 dependencies = [
- "chrono",
- "rayon",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror",
- "tracing",
- "ts-rs",
  "yixin-core",
- "yixin-engine",
- "yixin-scope-risk",
- "yixin-strategy",
-]
-
-[[package]]
-name = "yixin-scope-gateway-ctp"
-version = "0.1.0-alpha.1"
-dependencies = [
- "cc",
- "chrono",
- "crossbeam-channel",
- "fs4",
- "serde",
- "serde_json",
- "thiserror",
- "tracing",
- "ts-rs",
- "yixin-core",
+ "yixin-gateway-ctp",
 ]
 
 [[package]]
@@ -2215,11 +2220,12 @@ dependencies = [
  "ts-rs",
  "yixin-core",
  "yixin-data",
+ "yixin-engine",
+ "yixin-gateway-ctp",
+ "yixin-risk",
  "yixin-scope-app",
- "yixin-scope-engine",
- "yixin-scope-gateway-ctp",
+ "yixin-scope-gateway-api",
  "yixin-scope-mod-strategy-trading",
- "yixin-scope-risk",
  "yixin-scope-tls",
  "yixin-scope-wire",
 ]
@@ -2238,10 +2244,11 @@ dependencies = [
  "ts-rs",
  "yixin-core",
  "yixin-data",
+ "yixin-engine",
+ "yixin-gateway-ctp",
+ "yixin-risk",
  "yixin-scope-app",
- "yixin-scope-engine",
- "yixin-scope-gateway-ctp",
- "yixin-scope-risk",
+ "yixin-scope-gateway-api",
  "yixin-strategy",
 ]
 
@@ -2259,21 +2266,11 @@ dependencies = [
  "tracing-subscriber",
  "yixin-core",
  "yixin-data",
+ "yixin-gateway-ctp",
  "yixin-scope-app",
- "yixin-scope-gateway-ctp",
+ "yixin-scope-gateway-api",
  "yixin-scope-tls",
  "yixin-scope-wire",
-]
-
-[[package]]
-name = "yixin-scope-risk"
-version = "0.1.0-alpha.1"
-dependencies = [
- "chrono",
- "serde",
- "tracing",
- "ts-rs",
- "yixin-core",
 ]
 
 [[package]]
@@ -2294,7 +2291,7 @@ dependencies = [
  "serde_json",
  "thiserror",
  "yixin-core",
- "yixin-scope-gateway-ctp",
+ "yixin-gateway-ctp",
 ]
 
 [[package]]

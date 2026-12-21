@@ -8,8 +8,8 @@ use std::collections::HashMap;
 use chrono::NaiveDateTime;
 use serde::Serialize;
 use yixin_core::{Money, Position, Side};
-use yixin_scope_engine::LiveSnapshot;
-use yixin_scope_gateway_ctp::TdSnapshot;
+use yixin_engine::LiveSnapshot;
+use yixin_gateway_ctp::TdSnapshot;
 
 /// 差异类型。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ts_rs::TS)]
@@ -200,6 +200,7 @@ mod tests {
             day_start_equity: equity,
             trades: Vec::new(),
             last_reject: None,
+            last_reject_instrument: None,
             alerts: Vec::new(),
             risk_stats: Default::default(),
             equity_curve: Vec::new(),
@@ -207,7 +208,7 @@ mod tests {
             algos: Vec::new(),
             portfolio_greeks: Vec::new(),
             bar_period: "1m".into(),
-            costs: yixin_scope_engine::CostBreakdown {
+            costs: yixin_engine::CostBreakdown {
                 commission: Money::ZERO,
                 slippage: Money::ZERO,
                 realized: Money::ZERO,
@@ -406,7 +407,7 @@ mod tests {
         remote.account = local.account;
         assert!(!reconcile(&local, &remote).ready);
         remote.health.set_state(
-            yixin_scope_gateway_ctp::GatewaySessionState::Ready,
+            yixin_gateway_ctp::GatewaySessionState::Ready,
             chrono::Local::now().naive_local(),
         );
         assert!(reconcile(&local, &remote).ready);

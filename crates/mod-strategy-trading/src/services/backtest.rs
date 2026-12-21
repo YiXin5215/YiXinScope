@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use yixin_core::{Bar, InstrumentId, Money, TradingCalendar};
 use yixin_data::InstrumentSpecs;
-use yixin_scope_engine::{BacktestConfig, BacktestEngine, BacktestResult, ReportMeta, write_html};
+use yixin_engine::{BacktestConfig, BacktestEngine, BacktestResult, ReportMeta, write_html};
 use yixin_strategy::Strategy;
 
 use super::strategy::sha256_hex;
@@ -178,7 +178,7 @@ impl BacktestService {
             monte_carlo: req
                 .monte_carlo
                 .filter(|v| *v)
-                .map(|_| yixin_scope_engine::MonteCarloConfig::default()),
+                .map(|_| yixin_engine::MonteCarloConfig::default()),
             ..BacktestConfig::default()
         }
     }
@@ -211,7 +211,7 @@ impl BacktestService {
     pub fn run_with_progress(
         &self,
         req: &BacktestRequest,
-        progress: &mut dyn FnMut(yixin_scope_engine::Progress) -> bool,
+        progress: &mut dyn FnMut(yixin_engine::Progress) -> bool,
     ) -> AppResult<BacktestResult> {
         if req.is_tick() {
             let ticks = self.load_ticks(req)?;
@@ -236,7 +236,7 @@ impl BacktestService {
         &self,
         req: &BacktestRequest,
         source: &str,
-        progress: Option<&mut dyn FnMut(yixin_scope_engine::Progress) -> bool>,
+        progress: Option<&mut dyn FnMut(yixin_engine::Progress) -> bool>,
     ) -> AppResult<BacktestResult> {
         let strategy = crate::inline::compile(&req.strategy, source, &req.instrument, &req.params)?;
         if req.is_tick() {
@@ -631,7 +631,7 @@ mod tests {
             Arc::new(InstrumentSpecs::new()),
             AppConfig::default(),
         ));
-        let grid = yixin_scope_engine::ParamGrid::new().axis("fast", vec![2.0]);
+        let grid = yixin_engine::ParamGrid::new().axis("fast", vec![2.0]);
         let ores = opt
             .run(&yixin_scope_app::dto::OptimizeRequest {
                 base: req.clone(),

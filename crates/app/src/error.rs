@@ -13,7 +13,7 @@ pub enum AppError {
     #[error("策略错误：{0}")]
     Strategy(#[from] yixin_strategy::StrategyError),
     #[error("引擎错误：{0}")]
-    Engine(#[from] yixin_scope_engine::EngineError),
+    Engine(#[from] yixin_engine::EngineError),
     #[error("引擎异常：{0}")]
     EnginePanic(String),
     #[error("IO 错误：{0}")]

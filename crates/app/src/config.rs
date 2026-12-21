@@ -5,8 +5,8 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use yixin_core::{Money, RuntimeCounters, TradingCalendar};
-use yixin_scope_engine::{LiveConfig, StopRules};
-use yixin_scope_risk::{MonitorLimits, RiskLimits};
+use yixin_engine::{LiveConfig, StopRules};
+use yixin_risk::{MonitorLimits, RiskLimits};
 
 use crate::error::{AppError, AppResult};
 use crate::paths::AppPaths;
@@ -50,7 +50,7 @@ pub struct AppConfig {
     pub notify: NotifyConfig,
     /// 组合预算组：组内实例共享保证金/名义敞口预算，超限停止开仓。
     #[serde(default)]
-    pub groups: Vec<yixin_scope_risk::GroupBudget>,
+    pub groups: Vec<yixin_risk::GroupBudget>,
     /// 实盘 K 线合成口径：`per_instrument`（默认，按合约与周期隔离）
     /// 或 `legacy`（多合约共用一个合成器，仅供线上回滚到旧行为）。
     #[serde(default = "default_bar_synthesis")]

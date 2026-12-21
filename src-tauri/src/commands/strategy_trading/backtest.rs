@@ -18,7 +18,7 @@ pub(crate) async fn run_backtest(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
     req: BacktestRequest,
-) -> Result<yixin_scope_engine::BacktestResult, String> {
+) -> Result<yixin_engine::BacktestResult, String> {
     let service = state.backtest();
     let cancel = state.backtest_cancel.clone();
     cancel.store(false, Ordering::SeqCst);
@@ -42,7 +42,7 @@ pub(crate) async fn run_backtest_source(
     state: State<'_, AppState>,
     req: BacktestRequest,
     source: String,
-) -> Result<yixin_scope_engine::BacktestResult, String> {
+) -> Result<yixin_engine::BacktestResult, String> {
     let service = state.backtest();
     let cancel = state.backtest_cancel.clone();
     cancel.store(false, Ordering::SeqCst);
