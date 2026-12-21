@@ -25,6 +25,12 @@ jobs:
       # 壳层的 clippy/check/test 都依赖它，UI 产物由下面的 ui job 单独构建校验。
       - name: Stub UI dist
         run: New-Item -ItemType Directory -Force ui/dist | Out-Null
+      - name: Shared crate guard
+        shell: pwsh
+        run: |
+          $forbidden = @("crates/engine", "crates/risk")
+          $found = $forbidden | Where-Object { Test-Path $_ }
+          if ($found) { Write-Error "共享 crate 不得保留产品仓副本: $($found -join ', ')"; exit 1 }
       - name: Format
         run: cargo fmt --all -- --check
       # 存量告警：risk/data/strategy 等历史模块还有一批 clippy 提示，先按提示处理；
