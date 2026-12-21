@@ -2134,6 +2134,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "yixin-gateway-api"
+version = "0.1.0"
+dependencies = [
+ "yixin-core",
+ "yixin-gateway-ctp",
+]
+
+[[package]]
 name = "yixin-gateway-ctp"
 version = "0.1.0"
 dependencies = [
@@ -2200,14 +2208,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "yixin-scope-gateway-api"
-version = "0.1.0-alpha.1"
-dependencies = [
- "yixin-core",
- "yixin-gateway-ctp",
-]
-
-[[package]]
 name = "yixin-scope-mod-multi-account"
 version = "0.1.0-alpha.1"
 dependencies = [
@@ -2221,10 +2221,10 @@ dependencies = [
  "yixin-core",
  "yixin-data",
  "yixin-engine",
+ "yixin-gateway-api",
  "yixin-gateway-ctp",
  "yixin-risk",
  "yixin-scope-app",
- "yixin-scope-gateway-api",
  "yixin-scope-mod-strategy-trading",
  "yixin-scope-tls",
  "yixin-scope-wire",
@@ -2245,10 +2245,10 @@ dependencies = [
  "yixin-core",
  "yixin-data",
  "yixin-engine",
+ "yixin-gateway-api",
  "yixin-gateway-ctp",
  "yixin-risk",
  "yixin-scope-app",
- "yixin-scope-gateway-api",
  "yixin-strategy",
 ]
 
@@ -2266,9 +2266,9 @@ dependencies = [
  "tracing-subscriber",
  "yixin-core",
  "yixin-data",
+ "yixin-gateway-api",
  "yixin-gateway-ctp",
  "yixin-scope-app",
- "yixin-scope-gateway-api",
  "yixin-scope-tls",
  "yixin-scope-wire",
 ]

@@ -14,7 +14,7 @@ yixin-data = { workspace = true }
 yixin-strategy = { workspace = true }
 yixin-engine = { workspace = true }
 yixin-risk = { workspace = true }
-yixin-scope-gateway-api = { workspace = true }
+yixin-gateway-api = { workspace = true }
 yixin-gateway-ctp = { workspace = true }
 
 chrono = { workspace = true }

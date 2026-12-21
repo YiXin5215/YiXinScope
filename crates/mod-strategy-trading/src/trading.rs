@@ -21,7 +21,7 @@ use yixin_engine::{
     StopLevels, StrategyInstanceView, StrategySlot,
 };
 use yixin_gateway_ctp::{CtpTdConfig, TdGateway, TdInstrument, TdSnapshot};
-use yixin_scope_gateway_api::{TdGatewayApi, gateway_router};
+use yixin_gateway_api::{TdGatewayApi, gateway_router};
 use yixin_strategy::Strategy;
 
 use crate::compliance::{ComplianceEntry, ComplianceJournal, ComplianceKind};

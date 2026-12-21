@@ -10,7 +10,7 @@
 use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::time::Duration;
 
-use yixin_scope_gateway_ctp::{GatewayError, GatewayResult};
+use yixin_gateway_ctp::{GatewayError, GatewayResult};
 use yixin_scope_tls::Stream;
 use yixin_scope_wire::frame::{FrameError, read_frame, write_frame};
 use yixin_scope_wire::protocol::{

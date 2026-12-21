@@ -12,7 +12,7 @@ use crossbeam_channel::{Receiver, RecvTimeoutError};
 use yixin_core::{AccountId, Bar, InstrumentId, Tick, Timeframe, TradingCalendar};
 use yixin_data::{BarStore, InstrumentSpecs};
 use yixin_scope_app::error::AppResult;
-use yixin_scope_engine::LiveSnapshot;
+use yixin_engine::LiveSnapshot;
 use yixin_scope_mod_strategy_trading::{
     SessionEvents, SessionSlot, TradingMode, TradingService, spawn_replay, stop_and_wait,
 };
@@ -543,7 +543,7 @@ mod tests {
     use crate::sink::SessionSink;
     use std::sync::Mutex;
     use yixin_core::Price;
-    use yixin_scope_engine::LiveConfig;
+    use yixin_engine::LiveConfig;
 
     fn specs() -> Arc<InstrumentSpecs> {
         Arc::new(InstrumentSpecs::new())

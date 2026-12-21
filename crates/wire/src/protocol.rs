@@ -6,7 +6,7 @@
 
 use serde::{Deserialize, Serialize};
 use yixin_core::{Event, InstrumentId, OrderId, OrderRequest, Tick};
-use yixin_scope_gateway_ctp::{TdInstrument, TdSnapshot};
+use yixin_gateway_ctp::{TdInstrument, TdSnapshot};
 
 /// 协议版本。主控与节点版本不一致时直接拒绝握手，避免字段错位后误下单。
 pub const PROTOCOL_VERSION: u32 = 1;

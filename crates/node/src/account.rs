@@ -15,7 +15,8 @@ use serde::{Deserialize, Serialize};
 use yixin_core::{Event, OrderId, OrderRequest, SpecSource, TradingCalendar};
 use yixin_scope_app::config::{AccountConfig, StaleAction};
 use yixin_scope_app::flow_tag;
-use yixin_scope_gateway_ctp::{CtpTdConfig, TdGateway, TdGatewayApi};
+use yixin_gateway_ctp::{CtpTdConfig, TdGateway};
+use yixin_gateway_api::TdGatewayApi;
 use yixin_scope_wire::protocol::{Push, Request, Response};
 
 use crate::push::PushSink;
@@ -684,7 +685,7 @@ mod tests {
         push_backlog(&mut backlog, Push::Heartbeat { ts_ms: 1 });
         push_backlog(
             &mut backlog,
-            Push::Snapshot(Box::new(yixin_scope_gateway_ctp::TdSnapshot::empty())),
+            Push::Snapshot(Box::new(yixin_gateway_ctp::TdSnapshot::empty())),
         );
         assert!(backlog.queue.is_empty());
         push_backlog(

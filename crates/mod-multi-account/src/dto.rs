@@ -6,8 +6,8 @@
 
 use serde::Serialize;
 use yixin_core::AccountId;
-use yixin_scope_engine::LiveSnapshot;
-use yixin_scope_gateway_ctp::TdSnapshot;
+use yixin_engine::LiveSnapshot;
+use yixin_gateway_ctp::TdSnapshot;
 
 /// 会话状态机：界面据此区分「连接中」与「断流降级」，而不是只看 `running`。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ts_rs::TS)]

@@ -13,12 +13,12 @@ use yixin_core::{
 };
 use yixin_data::InstrumentSpecs;
 use yixin_scope_app::{GroupOrderState, GroupProgress};
-use yixin_scope_engine::LiveConfig;
+use yixin_engine::LiveConfig;
 use yixin_scope_mod_multi_account::{
     AccountSession, GroupFanOut, GroupTracker, MultiAccountService, SinkCell, aggregate,
 };
 use yixin_scope_mod_strategy_trading::{SessionSlot, TradingService};
-use yixin_scope_risk::RiskLimits;
+use yixin_risk::RiskLimits;
 
 fn instrument() -> InstrumentId {
     "SHFE.rb2601".parse().unwrap()

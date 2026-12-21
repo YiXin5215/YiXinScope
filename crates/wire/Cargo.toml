@@ -9,7 +9,7 @@ publish.workspace = true
 
 [dependencies]
 yixin-core = { workspace = true }
-yixin-scope-gateway-ctp = { workspace = true }
+yixin-gateway-ctp = { workspace = true }
 
 serde = { workspace = true }
 serde_json = { workspace = true }

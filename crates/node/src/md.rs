@@ -12,7 +12,7 @@ use std::time::Duration;
 use yixin_core::{InstrumentId, SpecSource, TradingCalendar};
 use yixin_scope_app::config::AccountConfig;
 use yixin_scope_app::{flow_tag, front_tag};
-use yixin_scope_gateway_ctp::{CtpMdConfig, MdGateway};
+use yixin_gateway_ctp::{CtpMdConfig, MdGateway};
 use yixin_scope_wire::protocol::{MdOpen, Push};
 
 use crate::push::PushSink;

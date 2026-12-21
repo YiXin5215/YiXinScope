@@ -15,7 +15,8 @@ path = "src/main.rs"
 yixin-scope-app = { workspace = true }
 yixin-core = { workspace = true }
 yixin-data = { workspace = true }
-yixin-scope-gateway-ctp = { workspace = true }
+yixin-gateway-api = { workspace = true }
+yixin-gateway-ctp = { workspace = true }
 yixin-scope-tls = { workspace = true }
 yixin-scope-wire = { workspace = true }
 
@@ -31,7 +32,7 @@ tracing-subscriber = { workspace = true }
 [features]
 # 启用 CTP：`cargo build --release -p yixin-scope-node --features ctp`
 # （需要 MSVC/C++ 工具链与 CTP 库；不启用时节点能起但交易功能返回 FeatureDisabled）
-ctp = ["yixin-scope-gateway-ctp/ctp"]
+ctp = ["yixin-gateway-ctp/ctp"]
 
 [lints]
 workspace = true

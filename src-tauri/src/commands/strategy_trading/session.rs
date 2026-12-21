@@ -375,7 +375,7 @@ pub(crate) fn start_ctp_trading(
                 address = %endpoint.address,
                 "账户走远程节点代理"
             );
-            let gateway: Arc<dyn yixin_scope_gateway_api::TdGatewayApi> = gateway;
+            let gateway: Arc<dyn yixin_gateway_api::TdGatewayApi> = gateway;
             let service = TradingService::remote(
                 live,
                 state.specs(),
