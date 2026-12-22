@@ -38,6 +38,9 @@ pub fn native_kind(strategy: &yixin_scope_app::dto::StrategyRef) -> Option<&'sta
     match strategy {
         yixin_scope_app::dto::StrategyRef::SmaCross { .. } => Some("sma_cross"),
         yixin_scope_app::dto::StrategyRef::Breakout { .. } => Some("breakout"),
+        yixin_scope_app::dto::StrategyRef::Spread { .. } => Some("spread"),
+        yixin_scope_app::dto::StrategyRef::SpreadOls { .. } => Some("spread_ols"),
+        yixin_scope_app::dto::StrategyRef::SpreadFixed { .. } => Some("spread_fixed"),
         yixin_scope_app::dto::StrategyRef::Script { .. } => None,
     }
 }

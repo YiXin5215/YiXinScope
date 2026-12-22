@@ -96,6 +96,9 @@ impl StrategyFactory for StrategyTradingFactory {
                     Ok(Some(Box::new(strategy)))
                 }
             }
+            StrategyRef::Spread { .. }
+            | StrategyRef::SpreadOls { .. }
+            | StrategyRef::SpreadFixed { .. } => Ok(None),
         }
     }
 
@@ -104,6 +107,9 @@ impl StrategyFactory for StrategyTradingFactory {
             StrategyRef::SmaCross { .. } => Some("SmaCross".into()),
             StrategyRef::Breakout { .. } => Some("Breakout".into()),
             StrategyRef::Script { name } => Some(format!("Script({name})")),
+            StrategyRef::Spread { .. }
+            | StrategyRef::SpreadOls { .. }
+            | StrategyRef::SpreadFixed { .. } => None,
         }
     }
 }

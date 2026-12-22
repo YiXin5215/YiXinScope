@@ -431,6 +431,7 @@ pub fn eastmoney_contracts(exchange: &str) -> AppResult<Vec<ContractRow>> {
             out.push(ContractRow {
                 exchange: exchange.to_string(),
                 code: code.to_string(),
+                instrument: InstrumentId::new(exchange, code).to_string(),
                 name: row
                     .get("f14")
                     .and_then(|x| x.as_str())
@@ -475,6 +476,7 @@ pub fn parse_eastmoney_contracts(text: &str, exchange: &str) -> AppResult<Vec<Co
         out.push(ContractRow {
             exchange: exchange.to_string(),
             code: code.to_string(),
+            instrument: InstrumentId::new(exchange, code).to_string(),
             name: row
                 .get("f14")
                 .and_then(|x| x.as_str())

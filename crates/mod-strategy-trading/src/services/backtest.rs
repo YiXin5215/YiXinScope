@@ -385,6 +385,11 @@ impl BacktestService {
                 parameters.push(("lots".to_string(), lots.to_string()));
                 format!("Breakout({entry}/{exit})")
             }
+            StrategyRef::Spread { .. }
+            | StrategyRef::SpreadOls { .. }
+            | StrategyRef::SpreadFixed { .. } => {
+                return Err(AppError::Config("策略端不支持价差策略".into()));
+            }
             StrategyRef::Script { name } => {
                 let path = self.paths.strategy_file(name);
                 let source = std::fs::read_to_string(&path)
@@ -519,6 +524,8 @@ mod tests {
             initial_balance: None,
             slippage_ticks: None,
             max_fill_participation: Some(0.1),
+            leg_delay_bars: None,
+            leg_delay_slip_ticks: None,
             margin_discount: None,
             params: HashMap::new(),
             tick: None,
@@ -601,6 +608,8 @@ mod tests {
             initial_balance: None,
             slippage_ticks: None,
             max_fill_participation: None,
+            leg_delay_bars: None,
+            leg_delay_slip_ticks: None,
             margin_discount: None,
             params: HashMap::new(),
             tick: Some(true),
@@ -637,6 +646,7 @@ mod tests {
                 base: req.clone(),
                 grid,
                 split: None,
+                folds: None,
                 mode: Some("random".into()),
                 samples: Some(4),
                 seed: Some(42),

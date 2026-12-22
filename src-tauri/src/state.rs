@@ -234,6 +234,7 @@ impl AppState {
             req.slippage_ticks,
             bar_period,
             account,
+            Product::Scope,
         )
     }
 

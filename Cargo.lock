@@ -2095,12 +2095,16 @@ dependencies = [
 name = "yixin-app"
 version = "0.1.0"
 dependencies = [
+ "chrono",
+ "serde",
  "serde_json",
  "thiserror",
  "toml",
+ "ts-rs",
  "yixin-core",
  "yixin-data",
  "yixin-engine",
+ "yixin-risk",
  "yixin-strategy",
 ]
 

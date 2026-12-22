@@ -101,6 +101,7 @@ impl DataService {
             .map(|ds| DatasetDetail {
                 dataset: format!("{}/{}", ds.instrument, ds.period),
                 instrument: ds.instrument,
+                name: String::new(),
                 period: ds.period.clone(),
                 bars: ds.coverage.bar_count,
                 trading_days: ds.coverage.trading_days,

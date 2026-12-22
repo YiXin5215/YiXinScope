@@ -171,6 +171,7 @@ fn missing_readiness(
     DatasetReadiness {
         dataset: format!("{id}/{period}"),
         instrument: id.to_string(),
+        name: String::new(),
         period: period.to_string(),
         source_period: source_period.to_string(),
         exists: false,
@@ -257,6 +258,7 @@ fn readiness_from_index(
     DatasetReadiness {
         dataset,
         instrument: id.to_string(),
+        name: String::new(),
         period: period.to_string(),
         source_period: source_period.to_string(),
         exists: true,
