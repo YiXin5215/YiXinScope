@@ -255,8 +255,7 @@ npm run build
 要开实盘，两个办法。
 
 ```powershell
-# 手动指定 feature，需要 MSVC（或 MinGW）和 CTP API 头文件与库
-cargo build -p yixin-scope-gateway-ctp --features ctp
+# 手动指定 feature，需要 MSVC（或 MinGW）和 CTP API 头文件与库；CTP 网关来自 YiXinShared 的 yixin-gateway-ctp
 cd src-tauri; cargo build --features ctp
 
 # 或者直接跑脚本，会自动检测 CTP SDK，编译桌面端和 CLI

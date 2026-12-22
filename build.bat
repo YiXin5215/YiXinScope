@@ -1,4 +1,4 @@
-﻿@echo off
+@echo off
 chcp 65001 >nul
 setlocal EnableExtensions
 cd /d "%~dp0"
@@ -8,18 +8,33 @@ echo   YiXinScope 编译（桌面端 + CLI + 交易节点，release + CTP）
 echo ==========================================================
 echo.
 
+set "EXE=src-tauri\target\release\yixin-scope-desktop.exe"
+set "CLI_EXE=target\release\yixin-scope.exe"
+set "NODE_EXE=target\release\yixin-scope-node.exe"
+set "RELEASE_DIR=src-tauri\target\release"
+set "CLI_RELEASE_DIR=target\release"
+rem 与 YiXinShared/crates/gateway-ctp/build.rs 的默认探测顺序保持一致：
+rem %USERPROFILE%\ctp\v6.7.7 -> third_party\ctp
+set "CTP_DEFAULT_DIR=%USERPROFILE%\ctp\v6.7.7"
+set "CTP_LOCAL_DIR=third_party\ctp"
+
 rem ---- 0. 工具与依赖 ----
 where npm >nul 2>&1
 if errorlevel 1 (
     echo [错误] 未找到 npm，请先安装 Node.js 18+ 并加入 PATH。
     goto failed
 )
-if not exist "node_modules\@tauri-apps\cli" (
+where cargo >nul 2>&1
+if errorlevel 1 (
+    echo [错误] 未找到 cargo，请先安装 Rust 工具链并加入 PATH。
+    goto failed
+)
+if not exist "node_modules\.bin\tauri.cmd" (
     echo [准备] 安装根目录依赖 ...
     call npm install
     if errorlevel 1 goto failed
 )
-if not exist "ui\node_modules" (
+if not exist "ui\node_modules\.bin\vite.cmd" (
     echo [准备] 安装前端依赖 ...
     call npm --prefix ui install
     if errorlevel 1 goto failed
@@ -32,29 +47,54 @@ taskkill /IM yixin-scope.exe /F >nul 2>&1
 taskkill /IM yixin-scope-node.exe /F >nul 2>&1
 ping -n 2 127.0.0.1 >nul
 
-rem ---- 2. CTP SDK 路径：已设置环境变量则以你的为准 ----
-if not defined CTP_SDK_INCLUDE set "CTP_SDK_INCLUDE=%USERPROFILE%\ctp\v6.7.7"
-if not defined CTP_SDK_LIB_DIR set "CTP_SDK_LIB_DIR=%USERPROFILE%\ctp\v6.7.7"
+rem ---- 2. CTP SDK：环境变量优先，否则按 build.rs 的默认路径探测 ----
+echo [2/6] 检查 CTP SDK ...
+if not defined CTP_SDK_INCLUDE if exist "%CTP_DEFAULT_DIR%\." set "CTP_SDK_INCLUDE=%CTP_DEFAULT_DIR%"
+if not defined CTP_SDK_INCLUDE if exist "%CTP_LOCAL_DIR%\." set "CTP_SDK_INCLUDE=%CTP_LOCAL_DIR%"
+if not defined CTP_SDK_INCLUDE set "CTP_SDK_INCLUDE=%CTP_DEFAULT_DIR%"
+if not defined CTP_SDK_LIB_DIR if exist "%CTP_DEFAULT_DIR%\." set "CTP_SDK_LIB_DIR=%CTP_DEFAULT_DIR%"
+if not defined CTP_SDK_LIB_DIR if exist "%CTP_LOCAL_DIR%\." set "CTP_SDK_LIB_DIR=%CTP_LOCAL_DIR%"
+if not defined CTP_SDK_LIB_DIR set "CTP_SDK_LIB_DIR=%CTP_DEFAULT_DIR%"
 if not defined CTP_TRADE_SDK_INCLUDE set "CTP_TRADE_SDK_INCLUDE=%CTP_SDK_INCLUDE%"
 if not defined CTP_TRADE_SDK_LIB_DIR set "CTP_TRADE_SDK_LIB_DIR=%CTP_SDK_LIB_DIR%"
 
-echo [2/6] CTP SDK
-echo        行情 include: %CTP_SDK_INCLUDE%
-echo        行情 lib    : %CTP_SDK_LIB_DIR%
-echo        交易 include: %CTP_TRADE_SDK_INCLUDE%
-echo        交易 lib    : %CTP_TRADE_SDK_LIB_DIR%
+rem 库名与 DLL 名同样允许用环境变量覆盖，默认取官方 _se 版本（与 build.rs 一致）
+set "CTP_MD_LIB_NAME=thostmduserapi_se"
+if defined CTP_SDK_LIB_NAME set "CTP_MD_LIB_NAME=%CTP_SDK_LIB_NAME%"
+set "CTP_TRADE_LIB_NAME=thosttraderapi_se"
+if defined CTP_TRADE_SDK_LIB_NAME set "CTP_TRADE_LIB_NAME=%CTP_TRADE_SDK_LIB_NAME%"
+set "CTP_MD_DLL_NAME=%CTP_MD_LIB_NAME%.dll"
+if defined CTP_SDK_DLL_NAME set "CTP_MD_DLL_NAME=%CTP_SDK_DLL_NAME%"
+set "CTP_TRADE_DLL_NAME=%CTP_TRADE_LIB_NAME%.dll"
+if defined CTP_TRADE_SDK_DLL_NAME set "CTP_TRADE_DLL_NAME=%CTP_TRADE_SDK_DLL_NAME%"
 
-set "CTP_MISSING="
-if not exist "%CTP_SDK_INCLUDE%\ThostFtdcMdApi.h" set "CTP_MISSING=1"
-if not exist "%CTP_TRADE_SDK_INCLUDE%\ThostFtdcTraderApi.h" set "CTP_MISSING=1"
-if not exist "%CTP_SDK_LIB_DIR%\thostmduserapi_se.lib" set "CTP_MISSING=1"
-if not exist "%CTP_TRADE_SDK_LIB_DIR%\thosttraderapi_se.lib" set "CTP_MISSING=1"
-if defined CTP_MISSING (
+echo        行情 include: %CTP_SDK_INCLUDE%
+echo        行情 lib    : %CTP_SDK_LIB_DIR%\%CTP_MD_LIB_NAME%.lib
+echo        交易 include: %CTP_TRADE_SDK_INCLUDE%
+echo        交易 lib    : %CTP_TRADE_SDK_LIB_DIR%\%CTP_TRADE_LIB_NAME%.lib
+
+if not exist "%CTP_SDK_INCLUDE%\ThostFtdcMdApi.h" (
     echo.
-    echo [错误] CTP SDK 文件不完整。
-    echo        请把 CTP 6.7.7 SDK 放到 %USERPROFILE%\ctp\v6.7.7，
-    echo        或在运行前设置 CTP_SDK_INCLUDE / CTP_SDK_LIB_DIR /
-    echo        CTP_TRADE_SDK_INCLUDE / CTP_TRADE_SDK_LIB_DIR 环境变量。
+    echo [错误] 行情头文件目录缺少 ThostFtdcMdApi.h：%CTP_SDK_INCLUDE%
+    echo        请检查 CTP_SDK_INCLUDE。
+    goto failed
+)
+if not exist "%CTP_TRADE_SDK_INCLUDE%\ThostFtdcTraderApi.h" (
+    echo.
+    echo [错误] 交易头文件目录缺少 ThostFtdcTraderApi.h：%CTP_TRADE_SDK_INCLUDE%
+    echo        行情与交易是两套 SDK，头文件同名但内容不同，需分别指定 CTP_TRADE_SDK_INCLUDE。
+    goto failed
+)
+if not exist "%CTP_SDK_LIB_DIR%\%CTP_MD_LIB_NAME%.lib" (
+    echo.
+    echo [错误] 未找到行情库：%CTP_SDK_LIB_DIR%\%CTP_MD_LIB_NAME%.lib
+    echo        请检查 CTP_SDK_LIB_DIR / CTP_SDK_LIB_NAME。
+    goto failed
+)
+if not exist "%CTP_TRADE_SDK_LIB_DIR%\%CTP_TRADE_LIB_NAME%.lib" (
+    echo.
+    echo [错误] 未找到交易库：%CTP_TRADE_SDK_LIB_DIR%\%CTP_TRADE_LIB_NAME%.lib
+    echo        请检查 CTP_TRADE_SDK_LIB_DIR / CTP_TRADE_SDK_LIB_NAME。
     goto failed
 )
 
@@ -74,10 +114,6 @@ cargo build --release -p yixin-scope-node --features ctp
 if errorlevel 1 goto failed
 
 rem ---- 6. 校验产物 ----
-set "OUT=src-tauri\target\release"
-set "EXE=%OUT%\yixin-scope-desktop.exe"
-set "CLI_EXE=target\release\yixin-scope.exe"
-set "NODE_EXE=target\release\yixin-scope-node.exe"
 if not exist "%EXE%" (
     echo [错误] 编译结束但未找到 %EXE%
     goto failed
@@ -106,12 +142,14 @@ for %%f in ("%NODE_EXE%") do (
     echo   生成时间  : %%~tf   大小: %%~zf 字节
 )
 set "DLL_MISSING="
-if not exist "%OUT%\thostmduserapi_se.dll" set "DLL_MISSING=1"
-if not exist "%OUT%\thosttraderapi_se.dll" set "DLL_MISSING=1"
+if not exist "%RELEASE_DIR%\%CTP_MD_DLL_NAME%" set "DLL_MISSING=1"
+if not exist "%RELEASE_DIR%\%CTP_TRADE_DLL_NAME%" set "DLL_MISSING=1"
+if not exist "%CLI_RELEASE_DIR%\%CTP_MD_DLL_NAME%" set "DLL_MISSING=1"
+if not exist "%CLI_RELEASE_DIR%\%CTP_TRADE_DLL_NAME%" set "DLL_MISSING=1"
 if defined DLL_MISSING (
     echo   [警告] 未在产物目录找到完整 CTP DLL，请检查 build.rs 的拷贝日志。
 ) else (
-    echo   CTP DLL   : thostmduserapi_se.dll / thosttraderapi_se.dll
+    echo   CTP DLL   : %CTP_MD_DLL_NAME% / %CTP_TRADE_DLL_NAME%
 )
 
 echo.
@@ -125,8 +163,12 @@ echo.
 echo ==========================================================
 echo   编译失败，请查看上面的错误信息。
 echo ==========================================================
+pause
+endlocal
+exit /b 1
 
 :end
 echo.
 pause
 endlocal
+exit /b 0
