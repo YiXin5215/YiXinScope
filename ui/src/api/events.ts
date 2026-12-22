@@ -7,6 +7,7 @@ import type {
 } from "../types";
 
 export {
+  onBacktestProgress,
   onDataChanged,
   onMdBar,
   onMdStatus,
@@ -14,6 +15,7 @@ export {
   onTradingError,
   onTradingSnapshot,
   onTradingStopped,
+  type BacktestProgress,
 } from "../shared/api/events";
 
 /**
@@ -35,15 +37,4 @@ export function onSessionState(cb: (e: SessionStateEvent) => void): Promise<Unli
 
 export function onSessionStopped(cb: (e: SessionStoppedEvent) => void): Promise<UnlistenFn> {
   return listen<SessionStoppedEvent>("session-stopped", (e) => cb(e.payload));
-}
-
-/** 回测进度：processed/total 为已处理的 K 线或 tick 条数。 */
-export interface BacktestProgress {
-  processed: number;
-  total: number;
-  current: string | null;
-}
-
-export function onBacktestProgress(cb: (progress: BacktestProgress) => void): Promise<UnlistenFn> {
-  return listen<BacktestProgress>("backtest-progress", (e) => cb(e.payload));
 }

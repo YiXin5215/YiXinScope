@@ -98,7 +98,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: YiXin5215/YiXinShared
-          ref: v0.22.1
+          ref: v0.23.0
           path: .shared
       - uses: actions/setup-node@v4
         with:
