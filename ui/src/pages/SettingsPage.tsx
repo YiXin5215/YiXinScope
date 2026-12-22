@@ -134,7 +134,9 @@ export default function SettingsPage() {
       title="系统设置"
       productName="YiXinScope"
       renderExtra={(ctx) => <NodesCard {...ctx} />}
-      renderCompliance={() => <CompliancePanel />}
+      renderCompliance={() => (
+        <CompliancePanel logHint="logs/compliance/<账户>/<YYYYMMDD>.jsonl；运行日志：logs/yixin-scope.log.*" />
+      )}
     />
   );
 }
