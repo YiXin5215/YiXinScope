@@ -3,30 +3,12 @@ name = "yixin-scope-mod-strategy-trading"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-description = "策略交易模块：策略管理、回测、优化、回放与实盘交易"
+description = "策略交易模块：re-export 共享 yixin-strategy-trading"
 license.workspace = true
 publish.workspace = true
 
 [dependencies]
-yixin-scope-app = { workspace = true }
-yixin-core = { workspace = true }
-yixin-data = { workspace = true }
-yixin-strategy = { workspace = true }
-yixin-engine = { workspace = true }
-yixin-risk = { workspace = true }
-yixin-gateway-api = { workspace = true }
-yixin-gateway-ctp = { workspace = true }
-
-chrono = { workspace = true }
-serde = { workspace = true }
-serde_json = { workspace = true }
-ts-rs = { workspace = true }
-tracing = { workspace = true }
-crossbeam-channel = { workspace = true }
-sha2 = { workspace = true }
-
-[dev-dependencies]
-tempfile = { workspace = true }
+yixin-strategy-trading = { workspace = true }
 
 [lints]
 workspace = true
