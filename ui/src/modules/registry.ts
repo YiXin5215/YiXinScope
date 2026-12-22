@@ -1,4 +1,7 @@
-import type { AppModule, ModuleDef, ModuleGroup } from "./types";
+import type { AppModule, ModuleDef } from "./types";
+import { currentModule as pickCurrentModule } from "../shared/registry";
+import { groupModules as groupShared } from "../shared/registry";
+import { resolveModuleDefs } from "../shared/registry";
 import {
   overviewModule,
   deskModule,
@@ -29,34 +32,21 @@ const DEFS: ModuleDef[] = [
   settingsModule,
 ];
 
-function withHint(list: ModuleDef[]): AppModule[] {
-  return list.map((module, index) => ({ ...module, hint: `Alt+${index + 1}` }));
-}
-
 /** 按后端已装配模块过滤；未声明 `module` 的基础页始终显示。 */
 export function resolveModules(enabled: string[]): AppModule[] {
-  return withHint(DEFS.filter((m) => !m.module || enabled.includes(m.module)));
+  return resolveModuleDefs(DEFS, enabled);
 }
 
 /** 按分组归并（分组顺序由模块首次出现顺序决定）。 */
 export function groupModules(
   list: AppModule[],
-): { label: ModuleGroup; items: AppModule[] }[] {
-  const groups: { label: ModuleGroup; items: AppModule[] }[] = [];
-  for (const module of list) {
-    let group = groups.find((g) => g.label === module.group);
-    if (!group) {
-      group = { label: module.group, items: [] };
-      groups.push(group);
-    }
-    group.items.push(module);
-  }
-  return groups;
+): { label: ModuleDef["group"]; items: AppModule[] }[] {
+  return groupShared(list);
 }
 
 /** 当前页：key 已不可用（模块被卸载）时回退到第一页。 */
 export function currentModule(list: AppModule[], key: string): AppModule {
-  return list.find((m) => m.key === key) ?? list[0] ?? { ...overviewModule, hint: "Alt+1" };
+  return pickCurrentModule(list, key, overviewModule);
 }
 
 export type TabKey = string;

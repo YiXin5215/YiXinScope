@@ -94,6 +94,12 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout shared UI
+        uses: actions/checkout@v4
+        with:
+          repository: YiXin5215/YiXinShared
+          ref: v0.17.0
+          path: .shared
       - uses: actions/setup-node@v4
         with:
           # UI 测试用 `node --test` 直跑 TS 文件：类型剥离需 Node ≥ 22.18，取 24 LTS。

@@ -6,6 +6,7 @@
 **/target
 node_modules
 ui/dist
+ui/src/shared
 ui/.vite
 **/src-tauri/gen
 *.pdb

@@ -171,6 +171,8 @@ export default function StrategyPage({ instruments }: { instruments: InstrumentS
         initial_balance: null,
         slippage_ticks: null,
         max_fill_participation: null,
+        leg_delay_bars: null,
+        leg_delay_slip_ticks: null,
         margin_discount: null,
         params: {},
         monte_carlo: true,

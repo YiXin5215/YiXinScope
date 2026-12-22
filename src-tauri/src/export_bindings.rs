@@ -86,6 +86,8 @@ mod tests {
             yixin_engine::LogEntry,
             yixin_engine::RiskRejectRecord,
             yixin_engine::BacktestResult,
+            yixin_engine::IndicatorPoint,
+            yixin_engine::FoldResult,
             yixin_engine::Metrics,
             yixin_engine::MonthlyReturn,
             yixin_engine::InstrumentAttribution,

@@ -111,6 +111,8 @@ export function toRequest(form: BacktestFormState): BacktestRequest {
     initial_balance: form.initialBalance ? Number(form.initialBalance) : null,
     slippage_ticks: form.slippage ? Number(form.slippage) : null,
     max_fill_participation: null,
+    leg_delay_bars: null,
+    leg_delay_slip_ticks: null,
     margin_discount: null,
     // 逐参数输入框优先于遗留的自由文本覆盖；留空项不覆盖、回落脚本默认值。
     params: {

@@ -4,6 +4,10 @@
   "version": "0.1.0-alpha.1",
   "type": "module",
   "scripts": {
+    "sync-shared": "node scripts/sync-shared.mjs",
+    "predev": "npm run sync-shared",
+    "prebuild": "npm run sync-shared",
+    "pretest": "npm run sync-shared",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
