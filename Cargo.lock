@@ -2096,11 +2096,14 @@ name = "yixin-app"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "crossbeam-channel",
  "serde",
  "serde_json",
  "thiserror",
  "toml",
+ "tracing",
  "ts-rs",
+ "ureq",
  "yixin-core",
  "yixin-data",
  "yixin-engine",

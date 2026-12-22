@@ -3,13 +3,9 @@
 //! 这一层不含 Tauri/HTTP 依赖，也不含具体业务模块；策略交易等能力由
 //! 各自的 `yixin-scope-mod-*` crate 以 [`modules::Module`] 形式注册进来。
 
-pub mod fetch;
-pub mod modules;
-pub mod notify;
-pub mod services;
-pub mod strategy_params;
-
-pub use yixin_app::{config, dto, error, flow, paths};
+pub use yixin_app::{
+    config, dto, error, fetch, flow, modules, notify, paths, services, strategy_params,
+};
 
 pub use config::{
     AccountConfig, AppConfig, GlobalRiskConfig, MultiAccountConfig, NodeConfig, NotifyConfig,
