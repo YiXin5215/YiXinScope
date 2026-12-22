@@ -4,7 +4,11 @@ import type { Gap } from "./Gap";
 /**
  * 数据集详情（数据管理页一次性拉取，避免逐个数据集请求）。
  */
-export type DatasetDetail = { dataset: string, instrument: string, period: string, bars: number, trading_days: number, first: string | null, last: string | null, missing_weekdays: number, 
+export type DatasetDetail = { dataset: string, instrument: string, 
+/**
+ * 合约名称（品种中文名，取自合约规格；未知时为空串）。
+ */
+name: string, period: string, bars: number, trading_days: number, first: string | null, last: string | null, missing_weekdays: number, 
 /**
  * 连续缺失的工作日区间。
  */

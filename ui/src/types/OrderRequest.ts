@@ -6,10 +6,6 @@ import type { Price } from "./Price";
 
 /**
  * 策略/UI 发出的下单意图。价格用 tick 整数；市价单 `price = None`。
- *
- * 刻意**不含** `account` 字段：账户归属由「请求进入哪个会话」保证，本类型
- * 同时被回测、引擎、网关与策略上下文复用，加字段会破坏回测等价性与旧流水回放
- * （见架构方案 §4.2 与 ADR；跨层需要携带时用 `SessionOrder { account, req }` 包装）。
  */
 export type OrderRequest = { instrument: string, direction: Direction, offset: Offset, price: Price | null, 
 /**

@@ -10,7 +10,7 @@ pub(crate) use yixin_scope_app::flow_tag;
 
 /// `AppHandle` 与共享核心的薄适配器（共享 crate 不依赖 tauri，无法直接给外部类型实现）。
 #[derive(Clone)]
-pub(crate) struct Host(AppHandle);
+pub(crate) struct Host(pub(crate) AppHandle);
 
 impl DesktopHost for Host {
     fn core(&self) -> &CoreState {

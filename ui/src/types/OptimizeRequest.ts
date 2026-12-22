@@ -12,6 +12,13 @@ export type OptimizeRequest = { base: BacktestRequest, grid: ParamGrid,
  */
 split: number | null, 
 /**
+ * walk-forward 折数：缺省 1（等价于旧的一刀切 split）。
+ *
+ * 大于 1 时走锚定多折：样本内从历史起点逐步扩张，剩余的样本外区间等分成
+ * 若干折，每折单独验证并聚合，能看出参数在「不同时间段」是否都成立。
+ */
+folds?: number, 
+/**
  * 优化方式：`grid`（默认，网格全扫）或 `random`（随机搜索，按各参数轴
  * 的候选值区间均匀采样，确定性可复现）。
  */

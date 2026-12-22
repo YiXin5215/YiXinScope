@@ -11,6 +11,10 @@ export type RiskStats = {
  */
 day: string | null, 
 /**
+ * 统计所属账户；模拟盘为 `None`。多账户产品据此区分口径。
+ */
+account: string | null, 
+/**
  * 当日通过风控并已发往网关的报单笔数。
  */
 orders_today: number, 

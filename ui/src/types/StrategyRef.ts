@@ -3,4 +3,100 @@
 /**
  * 策略引用：内置双均线，或 `strategies/<name>.rhai`。
  */
-export type StrategyRef = { "kind": "sma_cross", fast: number, slow: number, lots: number, } | { "kind": "breakout", entry: number, exit: number, lots: number, } | { "kind": "script", name: string, };
+export type StrategyRef = { "kind": "sma_cross", fast: number, slow: number, lots: number, } | { "kind": "breakout", entry: number, exit: number, lots: number, } | { "kind": "spread", leg_a: string, leg_b: string, window: number, entry_z: number, exit_z: number, lots: number, 
+/**
+ * 价格空间：`linear`（默认）或 `log`（比值口径）。
+ */
+price_space: string | null, 
+/**
+ * 反向止损 |z|，0 关闭。
+ */
+stop_z: number, 
+/**
+ * 最大持仓 bar 数，0 不限。
+ */
+max_hold: number, 
+/**
+ * 最小回归空间（价格单位），0 不检查。
+ */
+min_edge: number, 
+/**
+ * 半衰期上限（bar 数），0 不检查。
+ */
+max_half_life: number, 
+/**
+ * 止损后冷却（bar 数），0 不冷却。
+ */
+cooldown: number, 
+/**
+ * 断腿补单次数（bar），0 表示不补直接强平。
+ */
+repair_bars: number, 
+/**
+ * 对冲比率相对漂移上限（0.3 = 30%），超过暂停开新仓；0 不检查。
+ */
+beta_drift: number, 
+/**
+ * 协整门禁：残差 ADF t 需 <= 该值才开仓（负数，5% 临界约 -2.86）；0 关闭。
+ */
+coint_t: number, 
+/**
+ * 单组合最大浮亏（元）：两腿浮动盈亏合计跌破该值立即熔断平仓；0 关闭。
+ */
+max_loss: number, } | { "kind": "spread_ols", leg_a: string, leg_b: string, window: number, entry_z: number, exit_z: number, 
+/**
+ * B 腿基准手数。
+ */
+lots: number, 
+/**
+ * 单腿手数上限。
+ */
+max_lots: number, price_space: string | null, stop_z: number, max_hold: number, min_edge: number, max_half_life: number, 
+/**
+ * 止损后冷却（bar 数），0 不冷却。
+ */
+cooldown: number, 
+/**
+ * 断腿补单次数（bar），0 表示不补直接强平。
+ */
+repair_bars: number, 
+/**
+ * 对冲比率相对漂移上限（0.3 = 30%），超过暂停开新仓；0 不检查。
+ */
+beta_drift: number, 
+/**
+ * 协整门禁：残差 ADF t 需 <= 该值才开仓（负数，5% 临界约 -2.86）；0 关闭。
+ */
+coint_t: number, 
+/**
+ * 单组合最大浮亏（元）：两腿浮动盈亏合计跌破该值立即熔断平仓；0 关闭。
+ */
+max_loss: number, 
+/**
+ * Kalman 流式 β 的过程噪声（>0 启用），0 = 滚动 OLS。
+ */
+kalman_q: number, } | { "kind": "spread_fixed", leg_a: string, leg_b: string, entry_spread: number, exit_spread: number, lots: number, 
+/**
+ * B 腿对冲比例：价差 = A − 比例×B；1 即经典 1:1。
+ */
+hedge_ratio: number, 
+/**
+ * 反向止损价差（价格单位），0 关闭。
+ */
+stop_spread: number, 
+/**
+ * 最大持仓 bar 数，0 不限。
+ */
+max_hold: number, 
+/**
+ * 止损后冷却（bar 数），0 不冷却。
+ */
+cooldown: number, 
+/**
+ * 断腿补单次数（bar），0 表示不补直接强平。
+ */
+repair_bars: number, 
+/**
+ * 单组合最大浮亏（元）：两腿浮动盈亏合计跌破该值立即熔断平仓；0 关闭。
+ */
+max_loss: number, } | { "kind": "script", name: string, };

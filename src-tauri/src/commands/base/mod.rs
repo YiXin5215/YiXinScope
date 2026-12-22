@@ -43,8 +43,10 @@ pub(crate) fn names() -> &'static [&'static str] {
         "export_dataset",
         "generate_mock",
         "import_csv",
+        "import_csv_batch",
         "import_history",
         "update_from_sina",
+        "cancel_data_task",
         "list_contracts",
         // market
         "market_overview",

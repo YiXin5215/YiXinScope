@@ -34,6 +34,10 @@ trades: Array<Trade>,
  */
 last_reject: string | null, 
 /**
+ * 与 `last_reject` 配套的合约；本地拒绝补齐合约维度，便于合规检索。
+ */
+last_reject_instrument: string | null, 
+/**
  * 独立风控告警历史（最多 200 条，新的在后）。
  */
 alerts: Array<RiskAlert>, 

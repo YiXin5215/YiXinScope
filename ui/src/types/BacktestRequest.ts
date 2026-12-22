@@ -17,6 +17,17 @@ instruments: Array<string>, period: string, strategy: StrategyRef, from: string 
  */
 max_fill_participation: number | null, 
 /**
+ * 双腿时序偏差：同一批订单里后一腿比前一腿晚成交的撮合次数。
+ *
+ * 单位是「撮合机会」：K 线回测为 bar 数，tick 回测为 tick 数。
+ * 实盘两腿不会同时成交，回测同价同根成交会低估腿差成本；0/缺省为关闭。
+ */
+leg_delay_bars: number | null, 
+/**
+ * 后一腿额外滑点（tick），叠加在全局滑点之上；0/缺省为不叠加。
+ */
+leg_delay_slip_ticks: number | null, 
+/**
  * 对锁保证金优惠比例（0~1）：期货多空对冲部分按比例减免，0/缺省为双边足额。
  *
  * 回测不计优惠会低估资金效率与收益率。只影响本地账户口径；实盘 CTP 由交易所结算。

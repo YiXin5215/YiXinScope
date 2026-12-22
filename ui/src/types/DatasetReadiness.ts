@@ -9,6 +9,10 @@ export type DatasetReadiness = {
  */
 dataset: string, instrument: string, 
 /**
+ * 合约名称（品种中文名，取自合约规格；未知时为空串）。
+ */
+name: string, 
+/**
  * 请求周期（可能是合成周期）。
  */
 period: string, 

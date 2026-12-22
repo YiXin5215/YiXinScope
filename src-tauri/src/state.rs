@@ -12,7 +12,7 @@ use yixin_scope_mod_multi_account::{
     MultiAccountService, NodeEndpoint, NodeRegistry, SharedMdHub, SinkCell, StalePolicy,
 };
 
-pub(crate) use yixin_desktop::{append_live_bar, err};
+pub(crate) use yixin_desktop::err;
 pub use yixin_scope_app::Product;
 
 pub struct AppState {

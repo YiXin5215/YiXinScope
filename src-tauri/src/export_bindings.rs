@@ -192,20 +192,20 @@ mod tests {
 
         // src-tauri（15，commands 子模块私有但条目在 commands 根 re-export）
         export_all! { cfg;
-            crate::commands::AppInfo,
-            crate::commands::OptionGreeks,
-            crate::commands::ProductView,
-            crate::commands::MarketBar,
-            crate::commands::MarketView,
-            crate::commands::MarketQuote,
-            crate::commands::MdTick,
-            crate::commands::PriceLevel,
-            crate::commands::MdBar,
-            crate::commands::MdStatus,
-            crate::commands::AccountInfo,
+            yixin_desktop::commands::base::AppInfo,
+            yixin_desktop::commands::base::OptionGreeks,
+            yixin_desktop::commands::base::ProductView,
+            yixin_desktop::commands::base::MarketBar,
+            yixin_desktop::commands::base::MarketView,
+            yixin_desktop::commands::base::MarketQuote,
+            yixin_desktop::commands::base::MdTick,
+            yixin_desktop::commands::base::PriceLevel,
+            yixin_desktop::commands::base::MdBar,
+            yixin_desktop::commands::base::MdStatus,
+            yixin_desktop::commands::base::AccountInfo,
             crate::commands::CloseReport,
             crate::commands::ManualOrder,
-            crate::commands::DataChanged,
+            yixin_desktop::DataChanged,
             // 群组下单入参（前端群组面板构造请求）
             crate::commands::GroupOrderInput,
             // M1 策略模板批量应用（同参数套用到多账户）

@@ -3,6 +3,7 @@ import type { Account } from "./Account";
 import type { BootstrapCI } from "./BootstrapCI";
 import type { DailyEquity } from "./DailyEquity";
 import type { EquityPoint } from "./EquityPoint";
+import type { IndicatorPoint } from "./IndicatorPoint";
 import type { LogEntry } from "./LogEntry";
 import type { Metrics } from "./Metrics";
 import type { MonteCarloStats } from "./MonteCarloStats";
@@ -18,4 +19,11 @@ confidence: BootstrapCI | null,
 /**
  * 蒙特卡洛鲁棒性检验（未启用时为空）。
  */
-monte_carlo: MonteCarloStats | null, };
+monte_carlo: MonteCarloStats | null, 
+/**
+ * 策略运行期变量序列（仅 `collect_indicators` 打开时非空）。
+ *
+ * 价差策略的「价差/残差」「z」「A腿」「B腿」都在这里，
+ * 报告用它画价差曲线、z-score 与双腿持仓图。
+ */
+indicators: Array<IndicatorPoint>, };

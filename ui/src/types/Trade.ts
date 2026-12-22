@@ -8,7 +8,15 @@ export type Trade = {
 /**
  * 成交编号（CTP TradeID；回测里由引擎自增生成）。
  */
-id: string, order_id: number, instrument: string, 
+id: string, order_id: number, 
+/**
+ * 账户名；回测/模拟为空，CTP 流水由日志层补齐。
+ */
+account: string, 
+/**
+ * 柜台委托号（CTP OrderRef）；回测/模拟为空。
+ */
+order_ref: string, instrument: string, 
 /**
  * 归属交易日（夜盘已修正），平今判定与结算依赖它。
  */

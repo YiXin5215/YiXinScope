@@ -6,7 +6,7 @@ import type { Position } from "./Position";
 import type { Trade } from "./Trade";
 
 /**
- * 交易侧快照，供 UI 展示。
+ * 交易侧快照，供 UI 展示；也经控制通道在节点与主控之间传输。
  */
 export type TdSnapshot = { logged_in: boolean, settle_confirmed: boolean, trading_day: string | null, account: Account, positions: Array<Position>, orders: Array<Order>, 
 /**
