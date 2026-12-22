@@ -5689,3 +5689,51 @@ textarea:hover:not(:disabled) {
   background-position: right 0.34rem center;
   background-size: 0.62rem;
 }
+
+/* 共享下单确认条与确认弹层（与 @yixin/ui ConfirmHost / TradeTicket 配套） */
+.ticket-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.56rem;
+  padding: 0.48rem 0.56rem;
+  border: 0.08rem solid var(--accent-2);
+  border-radius: 0.48rem;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  font-size: 0.8rem;
+}
+
+.ticket-confirm-text {
+  min-width: 0;
+  line-height: 1.5;
+}
+
+.ticket-confirm-text b {
+  font-family: var(--font-mono);
+}
+
+.ticket-confirm-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.4rem;
+}
+
+.confirm-modal {
+  width: min(30rem, 92vw);
+}
+
+.confirm-body {
+  margin: 0.8rem 0 1.2rem;
+  color: var(--text);
+  line-height: 1.7;
+  /* 调用方会用 \n 分隔多条警告，保留换行避免挤成一段。 */
+  white-space: pre-line;
+}
+
+.confirm-body .muted {
+  margin-top: 0.4rem;
+}
+
+.confirm-body b {
+  color: var(--text);
+}
