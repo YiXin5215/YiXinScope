@@ -31,16 +31,16 @@ tracing-appender = "0.2"
 # 单实例互斥：同一份数据目录只能由一个桌面端进程独占。
 fs4 = "0.12"
 
-yixin-core = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.10.0" }
-yixin-data = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.10.0" }
-yixin-gateway-ctp = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.10.0" }
-yixin-engine = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.10.0" }
-yixin-desktop = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.10.0" }
+yixin-core = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.11.0" }
+yixin-data = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.11.0" }
+yixin-gateway-ctp = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.11.0" }
+yixin-engine = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.11.0" }
+yixin-desktop = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.11.0" }
 yixin-scope-app = { path = "../crates/app" }
-yixin-gateway-api = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.10.0" }
+yixin-gateway-api = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.11.0" }
 yixin-scope-mod-strategy-trading = { path = "../crates/mod-strategy-trading" }
 yixin-scope-mod-multi-account = { path = "../crates/mod-multi-account" }
-yixin-risk = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.10.0" }
+yixin-risk = { git = "file:///D:/Project/YiXinShared.git", tag = "v0.11.0" }
 
 [features]
 # 由 `tauri dev` / `tauri build` 自动注入；本壳即策略端，默认带上 `strategy`
