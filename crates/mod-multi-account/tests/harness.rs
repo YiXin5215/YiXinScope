@@ -11,11 +11,11 @@ use std::time::{Duration, Instant};
 use yixin_core::{AccountId, Bar, Direction, InstrumentId, Offset, OrderRequest, Price, Tick};
 use yixin_data::InstrumentSpecs;
 use yixin_engine::LiveConfig;
+use yixin_risk::RiskLimits;
 use yixin_scope_mod_multi_account::{
     AccountSession, AccountSessionState, MultiAccountService, SessionSink, SinkCell,
 };
 use yixin_scope_mod_strategy_trading::{SessionSlot, TradingService};
-use yixin_risk::RiskLimits;
 
 fn instrument() -> InstrumentId {
     "SHFE.rb2601".parse().unwrap()

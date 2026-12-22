@@ -15,8 +15,8 @@ use std::time::Duration;
 
 use crossbeam_channel::{Receiver, Sender, unbounded};
 use yixin_core::{Event, OrderId, OrderRequest, RouterError};
-use yixin_gateway_ctp::{GatewayError, GatewayResult, TdInstrument, TdSnapshot};
 use yixin_gateway_api::TdGatewayApi;
+use yixin_gateway_ctp::{GatewayError, GatewayResult, TdInstrument, TdSnapshot};
 use yixin_scope_wire::protocol::{Key, Push, Request, Response, Role};
 
 use super::conn::{Conn, self_lock};

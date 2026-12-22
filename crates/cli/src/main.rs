@@ -10,10 +10,11 @@ use clap::{Args, Parser, Subcommand};
 use tracing_subscriber::EnvFilter;
 use yixin_core::ParamValue;
 use yixin_data::InstrumentSpecs;
-use yixin_scope_app::{
-    AppConfig, AppPaths, BacktestRequest, DataService, OptimizeRequest, Product, SessionRequest, StrategyRef,
-};
 use yixin_engine::{CompareOptions, ParamGrid};
+use yixin_scope_app::{
+    AppConfig, AppPaths, BacktestRequest, DataService, OptimizeRequest, Product, SessionRequest,
+    StrategyRef,
+};
 use yixin_scope_mod_strategy_trading::{
     BacktestService, EquivalenceRecord, OptimizationService, ReplayService, StrategyService,
 };

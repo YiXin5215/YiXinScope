@@ -10,8 +10,8 @@ use std::thread;
 use std::time::Duration;
 
 use yixin_core::{Direction, InstrumentId, Offset, OrderRequest, Price};
-use yixin_gateway_ctp::TdSnapshot;
 use yixin_gateway_api::TdGatewayApi;
+use yixin_gateway_ctp::TdSnapshot;
 use yixin_scope_mod_multi_account::{NodeEndpoint, RemoteGateway};
 use yixin_scope_wire::frame::{read_frame, write_frame};
 use yixin_scope_wire::protocol::{
