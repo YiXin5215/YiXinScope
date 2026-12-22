@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   api,
   onSessionError,
@@ -24,7 +24,9 @@ import {
 } from "../components/Trading";
 import { IntradayChart, KLineChart } from "../components/Chart";
 import { InstancesPanel } from "../components/InstancesPanel";
+import { Splitter } from "../shared/components/Splitter";
 import { WatchTable, type WatchRow } from "../components/Watchlist";
+import { useDeskLayout } from "../shared/deskLayout";
 import { errorText } from "../format";
 import { Icon } from "../icons";
 import { marketApi, selectPeriods, selectWatchCodes, selectWatchRows, useMarketSelector, type MarketState } from "../hooks/useMarketFeed";
@@ -365,6 +367,8 @@ export default function DeskPage({
   const [algoSide, setAlgoSide] = useState<"long" | "short">("long");
   const [algoOffset, setAlgoOffset] = useState<"open" | "close">("open");
   const [algoBusy, setAlgoBusy] = useState(false);
+  const deskRef = useRef<HTMLDivElement>(null);
+  const desk = useDeskLayout(deskRef);
 
   useEffect(() => {
     let alive = true;
@@ -980,7 +984,7 @@ export default function DeskPage({
         </button>
       </div>
 
-      <div className="trade-main">
+      <div className="trade-main" ref={deskRef} style={desk.style}>
         <div className="trade-watch">
           <Card
             dense
@@ -1101,6 +1105,18 @@ export default function DeskPage({
             />
           </Card>
 
+          <Splitter
+            orientation="horizontal"
+            invert
+            className="h-side"
+            label="盘口与下单高度"
+            value={desk.layout.ticket}
+            bounds={desk.bounds.ticket}
+            measure={desk.measure.ticket}
+            onChange={(v) => desk.set("ticket", v)}
+            onReset={() => desk.set("ticket", null)}
+          />
+
           <Card title="下单" dense flush className="ticket-card">
             {selected ? (
               <TradeTicketLive
@@ -1183,6 +1199,39 @@ export default function DeskPage({
             <TradesTable trades={trades} toPrice={toPrice} specOf={marketApi.specOf} />
           )}
         </Card>
+
+        <Splitter
+          orientation="vertical"
+          className="v-watch"
+          label="自选列宽度"
+          value={desk.layout.watch}
+          bounds={desk.bounds.watch}
+          measure={desk.measure.watch}
+          onChange={(v) => desk.set("watch", v)}
+          onReset={() => desk.set("watch", null)}
+        />
+        <Splitter
+          orientation="vertical"
+          invert
+          className="v-side"
+          label="盘口列宽度"
+          value={desk.layout.side}
+          bounds={desk.bounds.side}
+          measure={desk.measure.side}
+          onChange={(v) => desk.set("side", v)}
+          onReset={() => desk.set("side", null)}
+        />
+        <Splitter
+          orientation="horizontal"
+          invert
+          className="h-main"
+          label="下方成交与持仓高度"
+          value={desk.layout.bottom}
+          bounds={desk.bounds.bottom}
+          measure={desk.measure.bottom}
+          onChange={(v) => desk.set("bottom", v)}
+          onReset={() => desk.set("bottom", null)}
+        />
       </div>
 
       <Card
