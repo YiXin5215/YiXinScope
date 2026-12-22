@@ -28,9 +28,51 @@ jobs:
       - name: Shared crate guard
         shell: pwsh
         run: |
-          $forbidden = @("crates/engine", "crates/risk")
-          $found = $forbidden | Where-Object { Test-Path $_ }
-          if ($found) { Write-Error "共享 crate 不得保留产品仓副本: $($found -join ', ')"; exit 1 }
+          $shared = @(
+            "yixin-core", "yixin-data", "yixin-strategy", "yixin-engine",
+            "yixin-gateway-ctp", "yixin-gateway-api", "yixin-risk",
+            "yixin-app", "yixin-strategy-trading", "yixin-desktop"
+          )
+          $removed = @(
+            "crates/core", "crates/data", "crates/strategy", "crates/engine",
+            "crates/risk", "crates/gateway-ctp", "crates/gateway-api", "crates/desktop"
+          )
+          $violations = @()
+          foreach ($p in $removed) { if (Test-Path $p) { $violations += $p } }
+          Get-ChildItem crates -Directory | ForEach-Object {
+            $toml = Join-Path $_.FullName "Cargo.toml"
+            if (Test-Path $toml) {
+              $m = Select-String -Path $toml -Pattern '^\s*name\s*=\s*"([^"]+)"' | Select-Object -First 1
+              if ($m -and ($shared -contains $m.Matches[0].Groups[1].Value)) {
+                $violations += "crates/$($_.Name) ($($m.Matches[0].Groups[1].Value))"
+              }
+            }
+          }
+          foreach ($shim in @("crates/app", "crates/mod-strategy-trading")) {
+            if (Test-Path "$shim/src") {
+              $extra = Get-ChildItem "$shim/src" -Recurse -File | Where-Object { $_.Name -ne "lib.rs" }
+              if ($extra) { $violations += "$shim/src 存在共享层副本文件: $($extra.Name -join ', ')" }
+            }
+          }
+          $sharedUrl = "https://github.com/YiXin5215/YiXinShared.git"
+          $tags = @()
+          foreach ($mf in @("Cargo.toml", "src-tauri/Cargo.toml")) {
+            if (!(Test-Path $mf)) { continue }
+            Select-String -Path $mf -Pattern 'git\s*=\s*"([^"]*YiXinShared[^"]*)"\s*,\s*tag\s*=\s*"([^"]+)"' -AllMatches | ForEach-Object {
+              foreach ($m in $_.Matches) {
+                $url = $m.Groups[1].Value
+                if ($url -ne $sharedUrl) { $violations += "$mf 共享依赖源不可移植: $url" }
+                $tags += $m.Groups[2].Value
+              }
+            }
+          }
+          if (($tags | Sort-Object -Unique).Count -gt 1) {
+            $violations += "共享依赖 tag 不一致: $((($tags | Sort-Object -Unique) -join ', '))"
+          }
+          if ($violations) {
+            Write-Error "共享 crate 门禁失败: $($violations -join ', ')"
+            exit 1
+          }
       - name: Format
         run: cargo fmt --all -- --check
       # 存量告警：risk/data/strategy 等历史模块还有一批 clippy 提示，先按提示处理；
@@ -45,7 +87,7 @@ jobs:
       - name: Check desktop shell
         run: cargo check --manifest-path src-tauri/Cargo.toml
       - name: Test
-        run: cargo test --workspace
+        run: cargo test --workspace --locked
 
   ui:
     name: UI build
