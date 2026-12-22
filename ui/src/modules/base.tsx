@@ -67,7 +67,7 @@ export const dataModule: ModuleDef = {
   icon: "data",
   group: "数据",
   preload: () => void import("../pages/DataPage"),
-  render: (ctx) => <DataPage instruments={ctx.instruments} />,
+  render: (ctx) => <DataPage instruments={ctx.instruments} title="数据中心" />,
 };
 
 export const productModule: ModuleDef = {

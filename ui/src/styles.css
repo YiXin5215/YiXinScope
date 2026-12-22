@@ -5737,3 +5737,92 @@ textarea:hover:not(:disabled) {
 .confirm-body b {
   color: var(--text);
 }
+
+/* 数据页与共享组件：矮滚动区、排序箭头、区块标题 */
+.scroll.sm {
+  max-height: var(--scroll-h-sm);
+}
+
+.th-sort-arrow {
+  min-width: 0.6rem;
+  color: var(--accent-2);
+  font-size: 0.76rem;
+}
+
+/* 卡片内的区块小标题：此前有的地方用 h3、有的地方用 strong，字号与间距不一致。 */
+.block-title {
+  margin: 0 0 0.48rem;
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* ========================= 全局提示 ========================= */
+
+.toaster {
+  position: fixed;
+  right: 1.28rem;
+  bottom: 1.28rem;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+  width: min(24rem, calc(100vw - 2.56rem));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.64rem;
+  padding: 0.72rem 0.8rem;
+  border: 0.08rem solid var(--line-strong);
+  border-left: 0.24rem solid var(--accent-2);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--panel) 96%, transparent);
+  box-shadow: 0 0.48rem 1.44rem rgba(0, 0, 0, 0.32);
+  color: var(--text);
+  font-size: 0.92rem;
+  pointer-events: auto;
+  animation: toast-in 0.18s ease;
+}
+
+.toast.success {
+  border-left-color: var(--success);
+}
+
+.toast.error {
+  border-left-color: var(--danger);
+}
+
+.toast-text {
+  flex: 1;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.toast-close {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.toast-close:hover {
+  color: var(--text);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.48rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
