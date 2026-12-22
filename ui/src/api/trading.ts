@@ -1,39 +1,35 @@
 import { invoke } from "@tauri-apps/api/core";
+import { tradingApi as sharedTradingApi } from "../shared/api/trading";
 import type {
   AggregateSnapshot,
   AlgoRequest,
   BatchCancelReport,
   CancelScope,
   CloseReport,
-  ComplianceEntry,
   GroupCancelReport,
   GroupOrderInput,
   GroupProgress,
   GlobalFlattenReport,
   GlobalRiskLimits,
   GlobalRiskStatus,
-  JournalArchive,
   LiveSnapshot,
   ManualOrder,
   MdGroupInfo,
-  OrderEvent,
   PortfolioVar,
   ReconcileReport,
   SessionRequest,
   SessionSummary,
   StopReport,
-  StoredPositionSnapshot,
   StrategyInstanceSpec,
   StrategyInstanceView,
-  Trade,
   TradingPoll,
   TradingSnapshot,
 } from "../types";
 
 /** 实盘交易命令：会话、委托、算法单、日志、合规与对账。 */
+
 export const tradingApi = {
-  startPaper: (req: SessionRequest, intervalMs?: number) =>
-    invoke<LiveSnapshot>("start_paper", { req, intervalMs: intervalMs ?? 60 }),
+  ...sharedTradingApi,
   startCtpTrading: (req: SessionRequest, account?: string | null) =>
     invoke<LiveSnapshot>("start_ctp_trading", { req, account: account ?? null }),
   /** 停止指定账户会话；缺省按主会话/默认账户解析（与旧界面兼容）。 */
@@ -49,7 +45,6 @@ export const tradingApi = {
     invoke<TradingSnapshot>("trading_snapshot", { account: account ?? null }),
   tradingPoll: (account?: string | null) =>
     invoke<TradingPoll>("trading_poll", { account: account ?? null }),
-
   /** 策略实例管理：多实例共享会话账户，实例出错只停用自身。 */
   addInstance: (spec: StrategyInstanceSpec, account?: string | null) =>
     invoke<StrategyInstanceView>("strategy_instance_add", { spec, account: account ?? null }),
@@ -73,8 +68,6 @@ export const tradingApi = {
       params,
       account: account ?? null,
     }),
-  /** 已保存的实例配置（不依赖运行中的会话）：会话参数展示自动订阅清单用。 */
-  savedInstanceSpecs: () => invoke<StrategyInstanceSpec[]>("saved_instance_specs"),
   placeOrder: (order: ManualOrder, account?: string | null) =>
     invoke<number | null>("place_order", { order, account: account ?? null }),
   /** 创建本地算法单（TWAP / POV），返回父单号。 */
@@ -133,35 +126,14 @@ export const tradingApi = {
       trailingTicks,
       account: account ?? null,
     }),
-  latestPositionSnapshot: (account: string) =>
-    invoke<StoredPositionSnapshot | null>("latest_position_snapshot", { account }),
-  listPositionSnapshots: (account: string, limit = 30) =>
-    invoke<StoredPositionSnapshot[]>("list_position_snapshots", { account, limit }),
-  /** 交易归档索引：有委托事件或成交的账户与交易日（会话未运行也可查）。 */
-  journalIndex: () => invoke<JournalArchive[]>("journal_index"),
-  /** 某账户某交易日的委托事件（观测时间正序，最多 limit 条）。 */
-  orderJournal: (account: string, day: string, limit = 500) =>
-    invoke<OrderEvent[]>("order_journal", { account, day, limit }),
-  /** 某账户某交易日的成交明细（成交时间正序，最多 limit 条）。 */
-  tradeJournal: (account: string, day: string, limit = 500) =>
-    invoke<Trade[]>("trade_journal", { account, day, limit }),
   /** 导出某账户某交易日的成交明细 CSV 到 output/，返回文件路径。 */
   tradeJournalExport: (account: string, day: string) =>
     invoke<string>("trade_journal_export", { account, day }),
   /** 导出某账户某交易日的委托事件 CSV 到 output/，返回文件路径。 */
   orderJournalExport: (account: string, day: string) =>
     invoke<string>("order_journal_export", { account, day }),
-  /** 合规日志索引：有记录的账户与交易日（会话未运行也可查）。 */
-  complianceIndex: () => invoke<JournalArchive[]>("compliance_index"),
-  /** 某账户某交易日的合规记录（风控拦截/告警/柜台错误/连接事件）。 */
-  complianceDay: (account: string, day: string, limit = 500) =>
-    invoke<ComplianceEntry[]>("compliance_day", { account, day, limit }),
-  /** 导出合规日志 CSV 到 output/，返回文件路径（报送附件用）。 */
-  complianceExport: (account: string, day: string) =>
-    invoke<string>("compliance_export", { account, day }),
   reconcileNow: (account?: string | null) =>
     invoke<ReconcileReport>("reconcile_now", { account: account ?? null }),
-
   /** 群组下单：按分配策略把一笔父单拆到多账户，返回父单进度。 */
   placeGroupOrder: (req: GroupOrderInput) => invoke<GroupProgress>("place_group_order", { req }),
   /** 单个父单最新进度；标签不存在时返回 null。 */
@@ -174,7 +146,6 @@ export const tradingApi = {
     invoke<GroupCancelReport>("cancel_group", { groupTag }),
   /** 全账户聚合视图：总权益、可用、保证金占用率与净持仓。 */
   aggregateSnapshot: () => invoke<AggregateSnapshot>("aggregate_snapshot"),
-
   /** 全局风控状态：阈值、暴露、最近一秒报单数与拦截记录。 */
   globalRiskStatus: () => invoke<GlobalRiskStatus>("global_risk_status"),
   /** 运行时调整全局阈值：只影响后续请求。 */
