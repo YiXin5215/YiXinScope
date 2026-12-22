@@ -8,7 +8,7 @@ use yixin_core::{AccountId, RuntimeCounters, TradingCalendar};
 use yixin_data::InstrumentSpecs;
 use yixin_scope_app::modules::StrategyFactoryRegistry;
 use yixin_scope_app::{
-    load_calendar, AppConfig, AppPaths, DataHub, MultiAccountConfig, SessionRequest,
+    load_calendar, AppConfig, AppPaths, DataHub, MultiAccountConfig, Product, SessionRequest,
 };
 use yixin_engine::LiveConfig;
 use yixin_gateway_ctp::MdGateway;
@@ -63,7 +63,7 @@ pub struct AppState {
 
 impl AppState {
     pub fn new(registry: Arc<StrategyFactoryRegistry>) -> Self {
-        let paths = AppPaths::discover_for_gui();
+        let paths = AppPaths::discover_for_gui(Product::Scope);
         let _ = paths.ensure_dirs();
         // 文件缺失回落默认/内置表是设计行为；只有解析与 IO 错误才算启动配置错误。
         let mut config_errors: Vec<String> = Vec::new();

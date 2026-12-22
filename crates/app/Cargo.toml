@@ -13,6 +13,7 @@ yixin-data = { workspace = true }
 yixin-strategy = { workspace = true }
 yixin-engine = { workspace = true }
 yixin-risk = { workspace = true }
+yixin-app = { workspace = true }
 
 chrono = { workspace = true }
 serde = { workspace = true }

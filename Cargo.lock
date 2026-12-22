@@ -2092,6 +2092,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "yixin-app"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "thiserror",
+ "toml",
+ "yixin-core",
+ "yixin-data",
+ "yixin-engine",
+ "yixin-strategy",
+]
+
+[[package]]
 name = "yixin-core"
 version = "0.1.0"
 dependencies = [
@@ -2182,6 +2195,7 @@ dependencies = [
  "tracing",
  "ts-rs",
  "ureq",
+ "yixin-app",
  "yixin-core",
  "yixin-data",
  "yixin-engine",
