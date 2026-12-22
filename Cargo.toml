@@ -14,16 +14,16 @@ publish = false
 # 注意：默认 feature 刻意避开需要 C 工具链的依赖（zstd/brotli/lz4/sqlite），
 # 保证在没有 MSVC/MinGW 的机器上也能 `cargo build`；需要时再开对应 feature。
 [workspace.dependencies]
-yixin-core = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.26.0" }
-yixin-data = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.26.0" }
-yixin-strategy = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.26.0" }
-yixin-engine = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.26.0" }
-yixin-gateway-ctp = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.26.0" }
-yixin-risk = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.26.0" }
-yixin-gateway-api = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.26.0" }
-yixin-app = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.26.0" }
-yixin-strategy-trading = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.26.0" }
-yixin-cli = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.26.0" }
+yixin-core = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.27.0" }
+yixin-data = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.27.0" }
+yixin-strategy = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.27.0" }
+yixin-engine = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.27.0" }
+yixin-gateway-ctp = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.27.0" }
+yixin-risk = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.27.0" }
+yixin-gateway-api = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.27.0" }
+yixin-app = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.27.0" }
+yixin-strategy-trading = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.27.0" }
+yixin-cli = { git = "https://github.com/YiXin5215/YiXinShared.git", tag = "v0.27.0" }
 yixin-scope-app = { path = "crates/app" }
 yixin-scope-mod-strategy-trading = { path = "crates/mod-strategy-trading" }
 yixin-scope-wire = { path = "crates/wire" }
