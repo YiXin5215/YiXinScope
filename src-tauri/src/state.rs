@@ -116,6 +116,18 @@ impl Deref for AppState {
     }
 }
 
+impl yixin_desktop::commands::strategy_trading::TradingSessions for AppState {
+    fn find_trading<T, F>(&self, account: Option<&str>, f: F) -> Result<Option<T>, String>
+    where
+        F: FnOnce(&yixin_scope_mod_strategy_trading::TradingService) -> Result<T, String>,
+    {
+        match self.multi.find(account) {
+            Some(session) => session.service(f).map(Some),
+            None => Ok(None),
+        }
+    }
+}
+
 /// 配置里的节点段 → 可拨号的节点表。
 ///
 /// 未启用或缺 `endpoint` 的节点不进表：账户若指向它，启动会话时会得到
