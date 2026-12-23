@@ -11,7 +11,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.ts"
+    "test": "node --test tests/*.test.ts",
+    "render-check": "node scripts/render-smoke.mjs",
+    "render-update": "node scripts/render-smoke.mjs --update"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.1.1",
