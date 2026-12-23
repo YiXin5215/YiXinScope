@@ -58,7 +58,7 @@ yixintrader-oss-plan/
 
 # 开发 / 优化方案类文档：只留本地，不纳入版本库
 # docs 下的 markdown 一律不入库（架构、踩坑等如需共享请另定位置）
-/docs/*.md
+/docs/**/*.md
 /*roadmap*.md
 /*plan*.md
 /*方案*.md
