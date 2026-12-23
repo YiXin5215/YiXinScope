@@ -10,11 +10,17 @@
 
 *An open-source Rust futures CTA system for Chinese commodity and financial futures. One matching engine serves backtesting, paper trading and CTP live trading, plus a Tauri desktop workbench.*
 
-> **免责声明**：本项目用于技术研究与学习，不构成投资建议。回测和模拟盘的数字不代表未来收益。期货交易风险很高，实盘的盈亏和后果由使用者自己承担。请勿拿它做代客理财，也别拿它对外提供投资建议。
+> **免责声明**
+>
+> 本项目用于技术研究与学习，不构成投资建议。回测和模拟盘的数字不代表未来收益。期货交易风险很高，实盘的盈亏和后果由使用者自己承担。请勿拿它做代客理财，也别拿它对外提供投资建议。
 
-> **和上游的关系**：YiXinScope 是 [YiXinTrader](https://github.com/YiXin5215/YiXinTrader) 的多账户产品化分支。撮合、账本、回测、交易日历、数据层跟上游保持一致，多账户和一带多的能力加在服务边界与界面层。
+> **和上游的关系**
+>
+> YiXinScope 是 [YiXinTrader](https://github.com/YiXin5215/YiXinTrader) 的多账户产品化分支。撮合、账本、回测、交易日历、数据层跟上游保持一致，多账户和一带多的能力加在服务边界与界面层。
 
-> **当前版本 v0.1.0-alpha.1**：多账户会话和一带多（群组下单 + 全局风控）已经能跑通；接口与配置字段仍可能在小版本内调整，不做兼容承诺。
+> **当前版本 v0.1.0-alpha.1**
+>
+> 多账户会话和一带多（群组下单 + 全局风控）已经能跑通；接口与配置字段仍可能在小版本内调整，不做兼容承诺。
 
 ![YiXinScope 桌面端](docs/images/desk.png)
 
@@ -39,23 +45,23 @@
 | 交易日历 | `TradingCalendar` | 同左 | 同左 |
 | 策略代码 | Rust 内置 / Rhai 脚本 | 同左 | 同左 |
 
-表里每一行都是同一份实现，不是各写一套近似逻辑。`matcher`、`AccountBook`、`RiskEngine`、`TradingCalendar` 在 [`backtest`](crates/engine/src/backtest) 和 [`live`](crates/engine/src/live) 两个模块里被直接复用。
+表里每一行都是同一份实现，不是各写一套近似逻辑。`matcher`、`AccountBook`、`RiskEngine`、`TradingCalendar` 在 `yixin-engine`（来自 YiXinShared）的 `backtest` 和 `live` 两个模块里被直接复用。
 
-## 多机部署：主控 + 节点
+## 多机部署，主控 + 节点
 
-柜台和监管会把「一台机器上开十几个账户」看成同一伙人。要多账户、又不想被这么归类，只能让账户从不同机器、不同公网出口连柜台。做法是把交易拆成两层：
+柜台和监管会把「一台机器上开十几个账户」看成同一伙人。要多账户、又不想被这么归类，只能让账户从不同机器、不同公网出口连柜台。做法是把交易拆成两层。
 
 | 层 | 跑什么 | 部署位置 |
 | --- | --- | --- |
 | 主控（桌面端 + CLI） | 策略、回测、风控、账本、下单调度、群组拆单、全局风控 L2 | 一台 |
-| 节点 `yixin-scope-node` | 只做柜台代理：登录、报单、撤单、回报转发、行情订阅 | 每台机器一个 |
+| 节点 `yixin-scope-node` | 只做柜台代理，登录、报单、撤单、回报转发、行情订阅 | 每台机器一个 |
 
-两边走一条自定义帧协议：4 字节大端长度 + UTF-8 JSON。握手时校验协议版本、共享口令和两端时钟，偏差超过 5 秒直接拒绝；报单去重窗口、断线期间的回报补发都落在节点侧，主控重连不会重复下单，也不会丢活动单的状态。
+两边走一条自定义帧协议，4 字节大端长度 + UTF-8 JSON。握手时校验协议版本、共享口令和两端时钟，偏差超过 5 秒直接拒绝；报单去重窗口、断线期间的回报补发都落在节点侧，主控重连不会重复下单，也不会丢活动单的状态。
 
-- **账户归属**：`[[accounts]] node = "n1"`。不写就留在主控本机直连柜台，行为和旧版本完全一致。
-- **主控失联**：节点默认拒绝开仓并撤掉活动单（`disconnected_action = "block_open"`），不替你平仓；想更保守可设 `halt`。
-- **通道加密**：跨公网必须开 `tls = true`。`yixin-scope-node certs` 生成一套自签 CA + 节点证书 + 主控证书，全公司共用这套 CA：节点出示服务器证书，主控出示客户端证书，双方互验。
-- **职责边界**：策略、账本、风控只有一份，都在主控。节点挂了只是那台机器的柜台断了，其他节点和主控照常。
+- **账户归属**。`[[accounts]] node = "n1"` 这样写。不写就留在主控本机直连柜台，行为和旧版本完全一致。
+- **主控失联**。节点默认拒绝开仓并撤掉活动单（`disconnected_action = "block_open"`），不替你平仓；想更保守可设 `halt`。
+- **通道加密**。跨公网必须开 `tls = true`。`yixin-scope-node certs` 生成一套自签 CA + 节点证书 + 主控证书，全公司共用这套 CA，节点出示服务器证书，主控出示客户端证书，双方互验。
+- **职责边界**。策略、账本、风控只有一份，都在主控。节点挂了只是那台机器的柜台断了，其他节点和主控照常。
 
 ## 工程约定
 
@@ -87,24 +93,20 @@
 
 ```
 crates/
-  core/                 价格/金额/合约规格/订单/持仓/账户/交易日历/事件与路由 trait
-  data/                 Parquet BarStore、合约规格表、连续合约、行情录制、数据质量检查
-  strategy/             Strategy trait、策略上下文、指标库、Rhai 宿主、双均线与通道突破
-  risk/                 风控引擎与阈值
-  engine/               撮合、账户簿、回测、绩效指标、HTML 报告、参数优化、实盘事件循环
-  gateway-ctp/          CTP 行情/交易网关（默认纯 Rust，开了 ctp feature 才编译 C++ bridge）
-  wire/                 主控与节点之间的帧编解码和协议消息
-  tls/                  控制通道 mTLS：rustls 封装、自签证书生成与校验
-  node/                 yixin-scope-node 节点代理：只做柜台连接、回报转发与行情推送
-  app/                  应用框架：配置、DTO、路径、数据服务，以及模块注册框架
+  app/                  多账户应用框架：配置、DTO、路径、数据服务，以及模块注册框架
   mod-strategy-trading/ 策略交易模块：策略管理、回测、优化、实盘交易与合规
   mod-multi-account/    多账户模块：会话注册表、共享行情枢纽、群组拆单、全局风控 L2
-  cli/                  命令行入口（yixin-scope）
+  wire/                 主控与节点之间的帧编解码和协议消息
+  tls/                  控制通道 mTLS，rustls 封装、自签证书生成与校验
+  node/                 yixin-scope-node 节点代理，只做柜台连接、回报转发与行情推送
+  cli/                  命令行入口（yixin-scope-cli → yixin-scope）
 src-tauri/              桌面壳，Tauri 2 应用，独立 workspace
 ui/                     React + TypeScript 前端，构建到 ui/dist
 config/                 app.toml、products.toml、trading_calendar.toml
 strategies/             Rhai 策略脚本
 ```
+
+核心、数据、策略、引擎、风控、CTP 网关和共享 CLI 内核这些依赖来自 YiXinShared，在 `Cargo.toml` 里按 tag 用 git 依赖引入，`cargo build` 会自动拉取。桌面端前端还要把共享 UI 源码同步到 `ui/src/shared`，由 `ui/scripts/sync-shared.mjs` 完成。它按 `YIXIN_SHARED_UI`、上级目录 `../YiXinShared/ui/src`、`.shared/ui/src` 的顺序找，所以构建前要先把 YiXinShared 检出到本仓库同级目录，或者设好 `YIXIN_SHARED_UI`。
 
 ## 环境要求
 
@@ -133,10 +135,10 @@ cargo run -p yixin-scope-cli -- backtest --instrument rb --strategy sma --fast 5
 其余常用命令，按需要用。
 
 ```powershell
-# 完整结果：逐 bar 权益 + 成交明细（JSON）
+# 完整结果，逐 bar 权益 + 成交明细（JSON）
 cargo run -p yixin-scope-cli -- backtest --instrument rb --full
 
-# 把撮合成本算进去：滑点、参与率、保证金优惠、策略参数
+# 把撮合成本算进去，滑点、参与率、保证金优惠、策略参数
 cargo run -p yixin-scope-cli -- backtest --instrument rb --slippage-ticks 2 --max-fill-participation 0.1 --margin-discount 0.5 --param fast=3
 # tick 级回测 + 蒙特卡洛鲁棒性检验
 cargo run -p yixin-scope-cli -- backtest --instrument rb --tick --monte-carlo
@@ -147,7 +149,7 @@ cargo run -p yixin-scope-cli -- optimize --mode random --samples 200 --seed 7 --
 cargo run -p yixin-scope-cli -- optimize --mode ga --population-size 40 --generations 20 --split 0.7
 cargo run -p yixin-scope-cli -- optimize --strategy script:donchian_breakout --grid entry=10,20,30 --grid exit=5,10 --json
 
-# walk-forward：前 70% 调参，后 30% 验证
+# walk-forward，前 70% 调参，后 30% 验证
 cargo run -p yixin-scope-cli -- optimize --instrument rb --strategy sma --fast 3,5,8 --slow 20,40 --split 0.7
 
 # 通道突破和脚本策略
@@ -170,7 +172,7 @@ cargo run -p yixin-scope-cli -- data delete --instrument rb --from 2024-03-01 --
 cargo run -p yixin-scope-cli -- data delete --instrument rb --from 2024-03-01 --to 2024-03-31 --yes    # 真删
 cargo run -p yixin-scope-cli -- data validate
 
-# 策略脚本：查看、默认参数、保存、版本、回滚
+# 策略脚本，查看、默认参数、保存、版本、回滚
 cargo run -p yixin-scope-cli -- strategies
 cargo run -p yixin-scope-cli -- strategies show donchian_breakout
 cargo run -p yixin-scope-cli -- strategies save my_strategy --file .\my_strategy.rhai
@@ -207,7 +209,7 @@ cargo run -p yixin-scope-cli -- import --instrument rb --csv D:\data\rb_1d.csv
 npm install
 npm --prefix ui install
 
-# 开发：一条命令同时起 vite 和桌面窗口
+# 开发，一条命令同时起 vite 和桌面窗口
 npm run dev
 
 # 打包
@@ -242,11 +244,11 @@ npm run build
 | :---: | :---: |
 | ![数据中心](docs/images/data.png) | ![品种规格](docs/images/product.png) |
 
-| 系统设置：交易节点 |
+| 系统设置里的交易节点 |
 | :---: |
 | ![系统设置](docs/images/settings.png) |
 
-这几张都是本地真跑起来的界面，数据是一份 500 根的模拟日线。系统设置页里的交易节点卡片就是多机部署的配置入口：填节点地址、口令，选「控制通道加密」再给个证书目录。账户矩阵和组合风控没截，因为截图这台机器没连过账户，那两个页面是空的，看个框架没意义，等接上 CTP 账户自己看更准。
+这几张都是本地真跑起来的界面，数据是一份 500 根的模拟日线。系统设置页里的交易节点卡片就是多机部署的配置入口，填节点地址、口令，选「控制通道加密」再给个证书目录。账户矩阵和组合风控没截，因为截图这台机器没连过账户，那两个页面是空的，看个框架没意义，等接上 CTP 账户自己看更准。
 
 ## CTP 实盘
 
@@ -273,8 +275,8 @@ $env:YIXIN_CTP_PASSWORD = "******"
 ## 配置
 
 - `config/app.toml` 管初始资金、滑点、默认合约与周期、风控阈值、CTP 账户。首次可以从 `config/app.example.toml` 复制一份
-- `config/app.toml` 的 `[[nodes]]` 管交易节点：`id`、`endpoint`（主控拨号地址）、`listen`（节点监听地址）、`token`（共享口令）、`egress_ip`（只用于界面核对）、`disconnected_action`、`tls`、`tls_dir`；账户用 `node = "n1"` 归属到节点，不写就在主控本机直连
-- 证书默认放 `<数据根>/config/tls`，`tls_dir` 可指向别的目录：绝对路径原样用，相对路径按数据根解析。节点取 `server.pem` / `server-key.pem`，主控取 `client.pem` / `client-key.pem`，两边都认 `ca.pem`
+- `config/app.toml` 的 `[[nodes]]` 管交易节点，字段有 `id`、`endpoint`（主控拨号地址）、`listen`（节点监听地址）、`token`（共享口令）、`egress_ip`（只用于界面核对）、`disconnected_action`、`tls`、`tls_dir`；账户用 `node = "n1"` 归属到节点，不写就在主控本机直连
+- 证书默认放 `<数据根>/config/tls`，`tls_dir` 可以指向别的目录，绝对路径原样用，相对路径按数据根解析。节点取 `server.pem` / `server-key.pem`，主控取 `client.pem` / `client-key.pem`，两边都认 `ca.pem`
 - `config/instruments.toml` 管合约规格，tick、乘数、保证金率、手续费、平今费率、交易小节。没配的用 `YiXinShared/crates/data/src/specs.rs` 里的内置表兜底
 - `config/products.toml` 管品种基本面，板块、报价单位、合约月份、最后交易日、交割方式、品种简介，在「品种规格」页维护
 - `YIXIN_ROOT` 指定工作区根目录，找不到就按「当前目录 → 可执行文件目录」的顺序探测
@@ -288,10 +290,10 @@ cargo fmt --all
 cargo test --workspace
 cargo clippy --workspace --all-targets
 
-# 多账户专项：会话隔离、群组等价性、全局闸、审计
+# 多账户专项，会话隔离、群组等价性、全局闸、审计
 cargo test -p yixin-scope-mod-multi-account
 
-# 节点与控制通道：mTLS 互认、时钟偏差、帧协议
+# 节点与控制通道，mTLS 互认、时钟偏差、帧协议
 cargo test -p yixin-scope-tls -p yixin-scope-wire
 
 # 桌面壳
