@@ -10,6 +10,6 @@ permissions:
 
 jobs:
   ci:
-    uses: YiXin5215/YiXinShared/.github/workflows/product-ci.yml@v0.34.0
+    uses: YiXin5215/YiXinShared/.github/workflows/product-ci.yml@v0.34.1
     with:
-      ref: v0.34.0
+      ref: v0.34.1
