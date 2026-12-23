@@ -29,6 +29,16 @@ if errorlevel 1 (
     echo [错误] 未找到 cargo，请先安装 Rust 工具链并加入 PATH。
     goto failed
 )
+rem 前端构建前 sync-shared 需要 YiXinShared 的 ui/src
+set "SHARED_UI_ROOT="
+if defined YIXIN_SHARED_UI if exist "%YIXIN_SHARED_UI%\registry.ts" set "SHARED_UI_ROOT=%YIXIN_SHARED_UI%"
+if not defined SHARED_UI_ROOT if exist "..\YiXinShared\ui\src\registry.ts" set "SHARED_UI_ROOT=..\YiXinShared\ui\src"
+if not defined SHARED_UI_ROOT if exist "ui\.shared\ui\src\registry.ts" set "SHARED_UI_ROOT=ui\.shared\ui\src"
+if not defined SHARED_UI_ROOT (
+    echo [错误] 未找到共享 UI 源码，需要 YiXinShared 的 ui/src。
+    echo        请把 YiXinShared 检出到本仓库的上级目录，或设置 YIXIN_SHARED_UI 指向 YiXinShared\ui\src。
+    goto failed
+)
 if not exist "node_modules\.bin\tauri.cmd" (
     echo [准备] 安装根目录依赖 ...
     call npm install
