@@ -1,5 +1,6 @@
-/* 产品专属样式：共享基础样式见 @yixin/ui（同步后位于 ./shared/styles/base.css），
-   下方仅保留本产品页面的专属规则与覆盖。 */
+/* scope 产品样式：共享公共规则见 @yixin/ui（同步后位于 ./shared/styles/base.css）。
+   本文件由 YiXinShared ui/scripts/split-styles.mjs 生成，只包含本产品专属规则与覆盖；
+   如需调整公共规则，请改 Shared 基线并重新生成，不要在此手工搬运。 */
 
 @import "./shared/styles/base.css";
 
@@ -9,7 +10,6 @@
    - 涨跌配色固定为红涨绿跌
    - 信息密度优先，所有价格/数量使用等宽数字
    ========================================================================= */
-
 :root {
   /* —— 多账户 PB 工作台配色 ——
      石墨灰底 + 铜金品牌色：机构主经纪业务的视觉语汇，
@@ -146,10 +146,6 @@
   color-scheme: light;
 }
 
-html,
-
-body,
-
 body {
   /* 底色保持平整：PB 工作台靠分隔线建立层次，不靠大面积渐变。 */
   background:
@@ -161,14 +157,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-button,
-
-input,
-
-select,
-
 /* ========================= 应用外壳 ========================= */
-
 .app {
   display: grid;
   grid-template-columns: 16.8rem minmax(0, 1fr);
@@ -256,11 +245,6 @@ select,
     border-color 0.15s ease;
 }
 
-.nav button:hover {
-  background: color-mix(in srgb, var(--text) 4%, transparent);
-  color: var(--text);
-}
-
 .nav button.active {
   color: var(--text);
   border-color: color-mix(in srgb, var(--accent) 26%, transparent);
@@ -282,11 +266,6 @@ select,
   transition:
     opacity var(--dur-fast) var(--ease-out),
     transform var(--dur-base) var(--ease-out);
-}
-
-.nav button.active::before {
-  opacity: 1;
-  transform: translateY(-50%) scaleY(1);
 }
 
 .nav-icon {
@@ -339,23 +318,6 @@ select,
   animation: pulse 2.4s ease-in-out infinite;
 }
 
-.nav-collapsed .brand-text,
-
-.nav-collapsed .nav-group-label,
-
-.nav-collapsed .nav-label,
-
-.nav-collapsed .nav-hint,
-
-.nav-collapsed .sidebar-foot {
-  display: none;
-}
-
-.nav-collapsed .nav button {
-  justify-content: center;
-  padding: 0.72rem 0;
-}
-
 .topbar {
   z-index: 20;
   flex: 0 0 3.52rem;
@@ -367,20 +329,11 @@ select,
   background: var(--panel);
 }
 
-.topbar-left,
-
 /* CTP 已启用时胶囊边框与文字跟着状态点转 ok 色，一眼区分启用与未启用。 */
 .status-pill:has(.pill-dot.ok) {
   border-color: var(--ok-line);
   background: var(--ok-bg);
   color: var(--ok-color);
-}
-
-.pill-dot {
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: var(--line-strong);
 }
 
 .pill-dot.ok {
@@ -405,6 +358,13 @@ select,
   background: var(--accent);
 }
 
+.page-head h1 {
+  margin: 0 0 0.24rem;
+  font-size: 1.44rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
 .page-head p {
   margin: 0;
   max-width: 72rem;
@@ -420,6 +380,18 @@ select,
   align-items: center;
   justify-content: flex-end;
   gap: 0.4rem;
+}
+
+.card-head h2::before {
+  content: "";
+  width: 0.24rem;
+  height: 0.96rem;
+  border-radius: 0.16rem;
+  background: var(--accent-2);
+}
+
+.card-head p {
+  margin: 0.24rem 0 0;
 }
 
 /* 可折叠卡片：标题行整行可点，箭头指示折叠方向。 */
@@ -448,23 +420,51 @@ select,
   opacity: 0.75;
 }
 
-input,
-
-select,
-
-input:hover,
-
-select:hover,
-
-input:focus,
-
-select:focus,
-
-input::placeholder,
+/* 未指定变体的原生按钮兜底成次级按钮，避免个别入口露出浏览器默认灰底。 */
+button:not([class]) {
+  height: var(--ctl-lg);
+  padding: 0 1rem;
+  border: 0.08rem solid var(--line);
+  border-radius: var(--radius-ctrl);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 0.96rem;
+  white-space: nowrap;
+  transition:
+    background var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    transform 0.1s ease;
+}
 
 button.primary,
-
 button.ghost,
+button.danger {
+  height: var(--ctl-lg);
+  padding: 0 1.04rem;
+  border: 0.08rem solid transparent;
+  border-radius: var(--radius-ctrl);
+  font-size: 0.96rem;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    filter 0.15s ease,
+    transform 0.1s ease;
+}
+
+button.primary {
+  background: linear-gradient(180deg, var(--accent-2), var(--accent));
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 0.32rem 1.12rem color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+button.ghost {
+  border-color: var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+}
 
 /* 危险动作用 --danger，不复用涨跌色：绿色「急停/全部平仓」会被读成确认动作。 */
 button.danger {
@@ -478,7 +478,10 @@ button.danger:hover:not(:disabled) {
   background: color-mix(in srgb, var(--danger) 18%, transparent);
 }
 
-button:focus-visible,
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 
 button.link {
   flex: none;
@@ -509,11 +512,21 @@ button.danger-ghost:hover:not(:disabled) {
   background: color-mix(in srgb, var(--danger) 10%, transparent);
 }
 
-tbody tr:hover td,
+/* 尺寸覆盖变体默认的 ctl-lg；配色仍由 primary / ghost / danger 决定。 */
+button.small-btn {
+  height: var(--ctl-md);
+  padding: 0 0.72rem;
+  border-radius: var(--radius-ctrl-sm);
+  font-size: 0.88rem;
+}
 
-.status-chip.accepted,
-
-.status-chip.submitted,
+/* 数据集列表按周期分组的小标题行 */
+.group-row td {
+  padding: 0.36rem 0.64rem;
+  border-top: 0.08rem solid var(--line);
+  border-bottom: 0.08rem solid var(--line);
+  background: color-mix(in srgb, var(--panel-2) 88%, transparent);
+}
 
 /* 提示条走语义色而不是涨跌色：红涨绿跌会让「错误」变成绿色、「成功」变成红色。 */
 .banner.error {
@@ -565,12 +578,6 @@ tbody tr:hover td,
   color: var(--danger);
 }
 
-.conn-pill.ok .conn-dot {
-  box-shadow: 0 0 0.56rem currentColor;
-}
-
-.split > div > .card:last-child,
-
 .account-strip {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -579,40 +586,6 @@ tbody tr:hover td,
   border: 0.08rem solid var(--line);
   border-radius: 0.8rem;
   background: var(--line);
-}
-
-/* 交易台的账户条：紧凑单行布局，指标横向排布、标签与数值同行。
-   允许换行：高 DPI / 窄视口下数值变长时折到第二行，而不是被 overflow 裁切。 */
-.desk .account-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-}
-
-.desk .strip-stat {
-  flex: 0 1 auto;
-  flex-direction: row;
-  align-items: baseline;
-  gap: 0.32rem;
-  padding: 0.26rem 0.56rem;
-}
-
-.desk .strip-label {
-  overflow: hidden;
-  flex: none;
-  font-size: 0.7rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.desk .strip-value {
-  font-size: 0.84rem;
-}
-
-.desk .strip-alert,
-
-.desk .strip-halt {
-  flex: none;
 }
 
 /* 熔断是风控事件而非行情方向，用 danger 而非涨跌绿。 */
@@ -636,7 +609,6 @@ tbody tr:hover td,
 
 /* 净值曲线与 KPI 通栏，成本拆分与品种贡献两张表并排；窄屏回落单列。 */
 .cost-chart,
-
 .cost-kpis {
   grid-column: 1 / -1;
 }
@@ -674,6 +646,7 @@ tbody tr:hover td,
   .cost-panel {
     grid-template-columns: minmax(0, 1fr);
   }
+
 }
 
 .desk-flash.error {
@@ -686,50 +659,29 @@ tbody tr:hover td,
   background: var(--ok-bg);
 }
 
-/* 左列较窄，压缩数值列与内边距，给合约代码留出空间 */
-.trade-watch .watch-head,
+.desk-split::before {
+  content: "";
+  position: absolute;
+  inset: -0.2rem;
+}
 
-.trade-watch .watch-last,
+.desk-split::after {
+  content: "";
+  border-radius: 999px;
+  background: var(--line-strong);
+  opacity: 0.5;
+  transition:
+    background var(--dur-fast) ease,
+    opacity var(--dur-fast) ease,
+    width var(--dur-fast) ease,
+    height var(--dur-fast) ease;
+}
 
 .desk-split:hover::after,
-
 .desk-split.dragging::after,
-
-.desk-split.vertical:hover::after,
-
-.desk-split.horizontal:hover::after,
-
-/* 成交明细：占左下角固定高度，行内滚动 */
-.trade-tape,
-
-.trade-tape > .card,
-
-.trade-tape .card-body,
-
-.trade-tape .tape-head,
-
-/* 交易台面板头部更紧凑，避免卡片间与卡片内留白叠加 */
-.desk .card.dense .card-head {
-  padding: 0.56rem 0.8rem 0;
-  gap: 0.56rem;
-}
-
-.desk .card.dense .card-body:not(.flush) {
-  padding: 0.56rem 0.8rem 0.64rem;
-}
-
-/* 图表卡随右侧盘口列撑满整行，K 线自适应，避免图表卡下方空出一大块 */
-.desk .quote-card {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.desk .quote-card .card-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
+.desk-split:focus-visible::after {
+  background: var(--accent);
+  opacity: 1;
 }
 
 /* 图表高度跟随卡片剩余空间：固定 min-height 会在 860 高窗口下撑破行高，
@@ -744,20 +696,44 @@ tbody tr:hover td,
   background: color-mix(in srgb, var(--danger) 10%, transparent);
 }
 
-.watch-filter input,
+.watch-add button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.08rem solid var(--line);
+  border-radius: var(--radius-ctrl-sm);
+  background: var(--panel-2);
+  color: var(--muted);
+}
 
-.watch-head,
-
-.watch-head span:nth-child(2),
-
-.watch-row.active {
-  border-left-color: var(--accent-2);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
+.watch-add button:hover {
+  border-color: var(--accent-2);
+  color: var(--accent-2);
 }
 
 .watch-remove:hover {
   background: color-mix(in srgb, var(--danger) 12%, transparent);
   color: var(--danger);
+}
+
+.seg button {
+  height: var(--seg-h);
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: var(--radius-ctrl-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.88rem;
+  white-space: nowrap;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.12s var(--ease-out);
+}
+
+.seg button:hover {
+  color: var(--text);
 }
 
 .seg button.active {
@@ -768,19 +744,40 @@ tbody tr:hover td,
     inset 0 0.08rem 0 rgba(255, 255, 255, 0.06);
 }
 
+.seg.mini button {
+  height: var(--ctl-xs);
+  padding: 0 0.56rem;
+  font-size: 0.8rem;
+}
+
 .live-dot.on {
   background: var(--ok-color);
   box-shadow: 0 0 0.56rem color-mix(in srgb, var(--ok-color) 70%, transparent);
   animation: pulse 1.8s ease-in-out infinite;
 }
 
-.kline-legend .mono,
-
 .kline-tools > button,
-
 .kline-tools > select,
-
 .kline-tool-group,
+.kline-hint {
+  flex: 0 0 auto;
+}
+
+.kline-tools button {
+  height: var(--ctl-xs);
+  min-width: 1.76rem;
+  padding: 0 0.4rem;
+  border: 0.08rem solid var(--line);
+  border-radius: 0.32rem;
+  background: color-mix(in srgb, var(--panel-2) 82%, transparent);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.kline-tools button:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
 
 .kline-tools button.on {
   border-color: var(--accent-2);
@@ -806,7 +803,36 @@ tbody tr:hover td,
   color: var(--text);
 }
 
-.ind-settings-head,
+.ind-settings-head button {
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 0;
+  border-radius: 0.24rem;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.ind-settings-head button:hover {
+  background: var(--panel-3);
+  color: var(--text);
+}
+
+.ind-settings-foot button {
+  height: var(--ctl-xs);
+  padding: 0 0.6rem;
+  border: 0.08rem solid var(--line);
+  border-radius: 0.32rem;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.ind-settings-foot button:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
 
 .ind-settings-foot button.primary {
   border-color: var(--accent-2);
@@ -814,21 +840,95 @@ tbody tr:hover td,
   background: color-mix(in srgb, var(--accent-2) 14%, transparent);
 }
 
-.warn {
-  color: var(--warn);
+.depth-stats b {
+  overflow: hidden;
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
 }
 
-.depth-tag,
+.ticket-quicks button {
+  height: var(--ctl-md);
+  padding: 0;
+  border: 0.08rem solid var(--line);
+  border-radius: var(--radius-ctrl-sm);
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 0.84rem;
+}
 
-.tape-head,
+.ticket-quicks button:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
 
-.tape-head span:nth-child(n + 2),
+.ticket-line select {
+  height: var(--ctl-md);
+  font-size: 0.88rem;
+}
+
+.ticket-seg button {
+  flex: 1;
+  padding: 0;
+  text-align: center;
+  font-size: 0.84rem;
+}
 
 .ticket-price-row {
   display: grid;
   grid-template-columns: 2.08rem minmax(0, 1fr) 2.08rem;
   gap: 0.32rem;
   margin-left: 2.88rem;
+}
+
+.ticket-price-row button {
+  height: var(--ctl-md);
+  border: 0.08rem solid var(--line);
+  border-radius: var(--radius-ctrl-sm);
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 1.04rem;
+}
+
+.ticket-price-row input {
+  height: var(--ctl-md);
+  font-family: var(--mono);
+  text-align: center;
+}
+
+.ticket-price-chips button {
+  height: var(--ctl-sm);
+  padding: 0 0.16rem;
+  border: 0.08rem solid var(--line);
+  border-radius: var(--radius-ctrl-sm);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.76rem;
+}
+
+.ticket-price-chips button:hover:not(:disabled) {
+  border-color: var(--accent-2);
+  color: var(--accent-2);
+}
+
+.qty-row > input {
+  width: 3.68rem;
+  height: var(--ctl-md);
+  padding: 0 0.32rem;
+  font-family: var(--mono);
+  text-align: center;
+}
+
+.qty-row > button {
+  height: var(--ctl-md);
+  min-width: var(--ctl-md);
+  padding: 0 0.48rem;
+  border: 0.08rem solid var(--line);
+  border-radius: var(--radius-ctrl-sm);
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 0.84rem;
 }
 
 .qty-row > button.active {
@@ -854,8 +954,15 @@ tbody tr:hover td,
   font-size: 0.8rem;
 }
 
-.session-badge.on {
-  color: var(--ok-color);
+.ticket-preview b {
+  overflow: hidden;
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.watch-item:hover {
+  background: var(--hover-fill);
 }
 
 .watch-item.active {
@@ -868,33 +975,20 @@ tbody tr:hover td,
   background: color-mix(in srgb, var(--accent) 9%, transparent);
 }
 
+.palette-input input {
+  flex: 1;
+  height: var(--ctl-md);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 1.04rem;
+}
+
 .palette-item.active {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 @media (max-width: 82.5em) {
-  .trade-main {
-    --desk-watch-w: 15.2rem;
-    --desk-side-w: 16.8rem;
-  }
-
-  .quote-head {
-    grid-template-columns: minmax(8.8rem, auto) minmax(11.2rem, 1fr);
-  }
-
-  .quote-stats {
-    grid-column: 1 / -1;
-    justify-content: flex-start;
-  }
-
-  .grid.cols-6 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .grid.cols-4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   /* 图表卡宽度收窄后工具条放不下提示文案，优先保住参数/缩放/复位按钮 */
   .kline-hint {
     display: none;
@@ -904,11 +998,9 @@ tbody tr:hover td,
   .desk .strip-stat {
     flex: 1 1 auto;
   }
+
 }
 
-/* 窄屏（< 1080px）退化为单列纵向堆叠，页面恢复滚动。
-   高度不再参与断点判断：窗口变矮时交易区保持 min-height 并让页面滚动，
-   这样最大化只会让内容变多，不会因为跨过高度断点反而把面板压小。 */
 @media (max-width: 67.5em) {
   .app {
     grid-template-columns: 16.48rem minmax(0, 1fr);
@@ -918,79 +1010,53 @@ tbody tr:hover td,
     grid-template-columns: 4.8rem minmax(0, 1fr);
   }
 
-  .search-trigger {
-    width: 19.2rem;
-  }
-
-  .page-scroll {
-    padding: 0.96rem 0.96rem 3.2rem;
-  }
-
-  .split {
-    grid-template-columns: minmax(19.2rem, 22.88rem) minmax(0, 1fr);
-  }
-
-  .kline {
-    height: clamp(24rem, 48vh, 38.4rem);
-  }
-
-  /* 窄屏退化为单列纵向堆叠，页面恢复滚动 */
-  .desk {
-    height: auto;
-  }
-
-  .page-scroll-desk > .page {
-    height: auto;
-  }
-
-  .trade-main {
-    display: flex;
-    flex-direction: column;
-    gap: var(--desk-gap);
-    min-height: 0;
-  }
-
-  .trade-main > .desk-split,
-  .trade-side > .desk-split {
-    display: none;
-  }
-
-  .trade-watch {
-    height: auto;
-  }
-
-  .trade-side {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: none;
-    gap: var(--desk-gap);
-    align-items: start;
-  }
-
-  .trade-side > .card:first-child,
-  .trade-side > .ticket-card {
-    grid-row: auto;
-  }
-
-  .trade-side > .ticket-card {
-    overflow: visible;
-  }
-
-  .trade-watch .watch-body {
-    max-height: 18rem;
-  }
-
-  .trade-tape {
-    height: 16rem;
-  }
-
-  .trade-table {
-    height: 18rem;
-  }
-
   .kline-hint {
     display: none;
   }
+
+}
+
+@media (max-width: 56.25em) {
+  .app,
+    .app.nav-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    width: 20rem;
+    transform: translateX(-102%);
+    transition: transform 0.2s ease;
+    background: var(--panel);
+    box-shadow: 1.6rem 0 4.8rem rgba(0, 0, 0, 0.35);
+  }
+
+  .nav-collapsed .nav button {
+    justify-content: flex-start;
+    padding: 0.56rem 0.72rem;
+  }
+
+  .topbar {
+    padding: 0 0.8rem;
+    gap: 0.64rem;
+  }
+
+  .account-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@media (max-width: 45em) {
+  .kline-tools > button:last-of-type,
+    .kline-hint {
+    display: none;
+  }
+
 }
 
 /* 实例回调报错：引擎已自动停用该实例，这里给出可定位到脚本行的原因。 */
@@ -1003,7 +1069,13 @@ tbody tr:hover td,
   overflow-wrap: anywhere;
 }
 
+/* hidden 的分区仍保持挂载，仅退出布局 */
+.trading-zone-panel[hidden] {
+  display: none;
+}
+
 /* ---------------- 账户页：资金总览 ---------------- */
+
 /* 四个主指标成块（动态权益最左、字号最大），其余指标压成一行信息条：
    账户页第一屏先回答「我现在有多少钱、赚没赚」，口径细节退到第二层。 */
 .account-board {
@@ -1124,7 +1196,6 @@ tbody tr:hover td,
 }
 
 .account-badge.critical,
-
 .account-badge.halt {
   border-color: color-mix(in srgb, var(--danger) 45%, transparent);
   background: color-mix(in srgb, var(--danger) 12%, transparent);
@@ -1135,15 +1206,18 @@ tbody tr:hover td,
   .account-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
 }
 
 @media (max-width: 45em) {
   .account-kpis {
     grid-template-columns: minmax(0, 1fr);
   }
+
 }
 
 /* ---------------- 风险态势条 ---------------- */
+
 /* 风控页首屏只回答一件事：现在能不能开仓。熔断时整条转红，并给出原因。 */
 .risk-status {
   display: flex;
@@ -1217,9 +1291,12 @@ tbody tr:hover td,
 }
 
 .risk-status.halted .risk-status-text strong,
-
 .risk-status.halted .risk-status-text span {
   color: var(--danger);
+}
+
+.risk-meter:hover {
+  border-color: var(--line-strong);
 }
 
 /* 越线后整块卡片跟着变色：单靠进度条颜色，视线容易漏掉告警。 */
@@ -1257,14 +1334,6 @@ tbody tr:hover td,
     background 0.2s ease;
 }
 
-.risk-meter.warn .risk-meter-fill {
-  background: var(--warn);
-}
-
-.risk-meter.danger .risk-meter-fill {
-  background: var(--danger);
-}
-
 .risk-meter.warn .risk-meter-value {
   color: var(--warn);
 }
@@ -1279,6 +1348,11 @@ tbody tr:hover td,
 
 .risk-meter-mark.critical {
   background: color-mix(in srgb, var(--danger) 80%, transparent);
+}
+
+.risk-chip b {
+  color: var(--text);
+  font-weight: 650;
 }
 
 .risk-chip.warn {
@@ -1296,37 +1370,20 @@ tbody tr:hover td,
   background: color-mix(in srgb, var(--danger) 16%, transparent);
 }
 
-.risk-alert-row.critical .risk-alert-msg {
-  color: var(--text);
+/* 主按钮加一道顶部内高光，渐变不再是平涂的一条色带。 */
+button.primary {
+  box-shadow:
+    inset 0 0.08rem 0 rgba(255, 255, 255, 0.22),
+    0 0.32rem 1.12rem color-mix(in srgb, var(--accent) 24%, transparent);
 }
 
-.progress-strip .progress {
-  height: 0.4rem;
-  border-radius: 999rem;
-  background: var(--line);
-  overflow: hidden;
-}
-
-.progress-strip .progress > i {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent));
-  background-size: 200% 100%;
-  animation: progress-shimmer 1.6s linear infinite;
-  transition: width 0.2s ease;
-}
-
-/* 点按反馈：次级/危险按钮统一轻微下压，桌面端点下去有实体感。 */
-button.ghost:active:not(:disabled),
-
-button.danger:active:not(:disabled),
-
-button.danger-ghost:active:not(:disabled),
-
-.seg button:active,
-
-.nav button:active {
-  transform: translateY(0.06rem);
+/* 顶栏「行情源」胶囊是按钮：补悬停反馈，让可点状态一眼可见。 */
+button.status-pill {
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 button.status-pill:hover {
@@ -1337,7 +1394,6 @@ button.status-pill:hover {
 
 /* 提示条左侧加一道语义色强调条：不占布局，扫一眼就能分辨错误与成功。 */
 .banner.error,
-
 .banner.ok {
   box-shadow: inset 0.24rem 0 0 currentColor;
 }
@@ -1348,29 +1404,6 @@ button.status-pill:hover {
 
 .banner.ok {
   color: color-mix(in srgb, var(--ok-color) 72%, var(--text));
-}
-
-/* 列表/表格/页面滚动互不传导：滚到底不带动外层整页一起滚。 */
-.table-wrap,
-
-.scroll,
-
-/* 可排序表头：th 保持 columnheader 语义，真正的按钮铺满单元格，
-   键盘 Tab 能落到排序控件上，点击热区也不止文字那么大。 */
-.th-sort {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.24rem;
-  margin: -0.24rem -0.32rem;
-  padding: 0.24rem 0.32rem;
-  border: 0;
-  border-radius: var(--radius-ctrl-sm);
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
-  transition: background 0.14s var(--ease-out), color 0.14s var(--ease-out);
 }
 
 .th-sort:hover {
@@ -1385,7 +1418,6 @@ button.status-pill:hover {
    ========================================================================= */
 
 /* ---------------- 全局风险带 ---------------- */
-
 .global-strip {
   z-index: 19;
   flex: 0 0 auto;
@@ -1490,7 +1522,6 @@ button.status-pill:hover {
 }
 
 /* ---------------- 总览：KPI 条 ---------------- */
-
 .ov-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1560,7 +1591,6 @@ button.status-pill:hover {
 }
 
 /* ---------------- 总览：两栏 ---------------- */
-
 .ov-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
@@ -1573,7 +1603,6 @@ button.status-pill:hover {
 }
 
 /* ---------------- 账户矩阵 ---------------- */
-
 .cell-main {
   color: var(--text);
   font-weight: 550;
@@ -1587,7 +1616,6 @@ button.status-pill:hover {
 }
 
 .matrix td,
-
 .matrix th {
   white-space: nowrap;
 }
@@ -1642,7 +1670,6 @@ button.status-pill:hover {
 }
 
 /* ---------------- 全局闸门（L2 摘要） ---------------- */
-
 .gate-list {
   display: flex;
   flex-direction: column;
@@ -1711,7 +1738,6 @@ button.status-pill:hover {
 }
 
 /* ---------------- 群组父单：紧凑进度条 ---------------- */
-
 .group-progress {
   display: flex;
   align-items: center;
@@ -1735,7 +1761,6 @@ button.status-pill:hover {
 }
 
 /* ---------------- 状态指示：在线脉冲 / 更新时间 ---------------- */
-
 .live-dot {
   display: inline-block;
   width: 0.36rem;
@@ -1772,7 +1797,6 @@ button.status-pill:hover {
 }
 
 /* ---------------- 总览：未接入账户引导 ---------------- */
-
 .ov-hint {
   display: flex;
   align-items: center;
@@ -1796,7 +1820,6 @@ button.status-pill:hover {
 }
 
 /* ---------------- 账户矩阵：可排序表头与行悬停 ---------------- */
-
 .matrix th.sortable {
   padding: 0;
 }
@@ -1816,7 +1839,6 @@ button.status-pill:hover {
 }
 
 .th-sort:hover,
-
 .th-sort.active {
   color: var(--text);
 }
@@ -1859,6 +1881,7 @@ button.status-pill:hover {
   .ov-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+
 }
 
 @media (max-width: 760px) {
@@ -1878,6 +1901,7 @@ button.status-pill:hover {
   .ov-kpi:last-child {
     border-bottom: 0;
   }
+
 }
 
 /* ========================= 统一交互与密度精修 =========================
@@ -1886,106 +1910,66 @@ button.status-pill:hover {
 
 /* 小控件统一过渡：悬停/按下不再硬切。 */
 .ticket-quicks button,
-
 .qty-row > button,
-
 .ticket-price-row button,
-
 .ticket-price-chips button,
-
 .kline-tools button,
-
 .kline-tools select,
-
 .palette-item,
-
 .source-item,
-
 .cell-btn,
-
 .live-btn,
-
 .watch-add button,
-
 .ind-settings-head button,
-
-.ticket-quicks button:active:not(:disabled),
-
-.qty-row > button:active:not(:disabled),
-
-.ticket-price-row button:active:not(:disabled),
-
-.ticket-price-chips button:active:not(:disabled),
-
-.cell-btn:active:not(:disabled),
-
-.live-btn:active:not(:disabled),
-
-.watch-add button:active:not(:disabled),
-
-/* 命令面板与行情源列表项悬停时给底色，与选中态区分开。 */
-.palette-item:hover:not(.active) {
-  background: color-mix(in srgb, var(--text) 4%, transparent);
+.ind-settings-foot button {
+  transition:
+    background var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    transform 0.12s var(--ease-out),
+    filter var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
 }
 
 .source-item:hover {
   background: color-mix(in srgb, var(--text) 3%, transparent);
 }
 
-.source-item.active:hover {
-  background: color-mix(in srgb, var(--accent) 11%, transparent);
-}
-
-/* 表格/列表滚动区预留滚动条槽位，内容增减时列宽不抖动。 */
-.table-wrap,
-
-.scroll,
-
-.palette-list,
-
-.account-list,
-
 /* 数值文本统一等宽数字，跳价时宽度不抖动。 */
 .quote-price,
-
 .stat-value,
-
 .strip-value,
-
 .watch-last,
-
 .watch-chg,
-
 .depth-price,
-
 .depth-vol,
-
 .ticket-preview b,
-
 .account-kpi-value,
-
 .account-meta-item > span:last-child,
-
 .risk-meter-value,
-
 .risk-status-meta b,
-
 .instance-kv dd,
-
 .session-meta b,
-
 .ticket-price-row input,
+.qty-row > input {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 卡片标题前的强调条改用渐变，深浅主题下都更有层次。 */
+.card-head h2::before {
+  background: linear-gradient(180deg, var(--accent-2), var(--accent));
+}
 
 /* 表单控件悬停时底色轻微提亮，聚焦由统一的 focus-ring 接管。 */
 input:hover:not(:disabled),
+textarea:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--input-bg) 82%, var(--panel-2));
+}
 
 /* 交易台各条带与卡片同源底色，横向信息条不再显得比卡片「平」一档。 */
 .session-bar,
-
 .desk-flash,
-
 .trading-tabsbar,
-
 .risk-status {
   background: var(--card-bg);
 }
@@ -1996,6 +1980,18 @@ input:hover:not(:disabled),
   opacity: 1;
 }
 
+.ticket-confirm-text b {
+  font-family: var(--mono);
+}
+
+.confirm-body b {
+  color: var(--text);
+}
+
 .toast.error {
   border-left-color: var(--danger);
+}
+
+.toast-close:hover {
+  color: var(--text);
 }
